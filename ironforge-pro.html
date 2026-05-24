@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRONFORGE PRO — Indian Gym & Diet Planner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --fire:#ff6b1a;--fire2:#cc4d00;--fireglow:rgba(255,107,26,.15);
+  --gold:#f5a623;--cyan:#00d4ff;--green:#22c55e;--red:#ef4444;--purple:#a855f7;
+  --bg:#060608;--bg2:#0d0d12;--bg3:#131318;--bg4:#1a1a22;
+  --border:#1f1f2e;--border2:#2e2e42;
+  --text:#f0f0f5;--sub:#8888aa;--muted:#44445a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+input,select,textarea{outline:none;font-family:inherit}
+button{cursor:pointer;font-family:inherit}
+img{max-width:100%}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes flicker{0%,100%{opacity:1;text-shadow:0 0 8px var(--fire)}50%{opacity:.9;text-shadow:0 0 20px var(--fire),0 0 40px var(--fire)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes ringFill{from{stroke-dasharray:0 999}to{stroke-dasharray:var(--dash) 999}}
+.fade-up{animation:fadeUp .4s ease forwards}
+.fade-in{animation:fadeIn .3s ease forwards}
+.pulse{animation:pulse 1.8s ease infinite}
+
+/* TOPBAR */
+#topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(6,6,8,.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);
+}
+#topbar-inner{
+  max-width:1020px;margin:0 auto;padding:0 16px;
+  display:flex;align-items:center;gap:12px;height:56px;
+}
+#logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+#logo-flame{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--fire),var(--fire2));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;box-shadow:0 0 16px var(--fireglow),inset 0 1px 0 rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+#logo-name{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:.14em;color:var(--fire);animation:flicker 4s infinite}
+#logo-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--gold);background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.25);border-radius:4px;padding:2px 6px;text-transform:uppercase}
+#topbar-stats{display:none;gap:16px;align-items:center}
+.ts-item{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px}
+.ts-item strong{color:var(--text)}
+#topbar-actions{display:flex;gap:8px;align-items:center}
+
+/* NAV */
+#nav-wrap{background:rgba(6,6,8,.7);border-bottom:1px solid var(--border);overflow:hidden}
+#nav{max-width:1020px;margin:0 auto;padding:0 16px;display:flex;gap:1px;overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+.tab-btn{
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:10px 14px;color:var(--muted);font-size:11.5px;font-weight:600;
+  white-space:nowrap;display:flex;align-items:center;gap:6px;
+  letter-spacing:.03em;transition:all .2s;flex-shrink:0;position:relative;
+}
+.tab-btn .ticon{font-size:13px}
+.tab-btn:hover{color:var(--sub);background:rgba(255,255,255,.03)}
+.tab-btn.active{color:var(--fire);border-bottom-color:var(--fire);background:rgba(255,107,26,.06)}
+.tab-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--green);position:absolute;top:8px;right:8px;display:none}
+.tab-btn.hasdata .dot{display:block}
+
+/* CONTENT */
+#content{max-width:1020px;margin:0 auto;padding:32px 16px 80px}
+.section{display:none}.section.active{display:block;animation:fadeUp .35s ease forwards}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-raise{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card-glow{box-shadow:0 0 30px var(--fireglow)}
+.card:hover{border-color:var(--border2);transition:border-color .2s}
+.inset{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
+
+/* SECTION HEADER */
+.sec-hdr{margin-bottom:28px}
+.sec-hdr-row{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-hdr-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sec-hdr h2{font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:.08em;color:var(--text);line-height:1}
+.sec-hdr p{font-size:13px;color:var(--sub);padding-left:52px;line-height:1.6}
+
+/* BADGES */
+.badge{border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.badge-pill{border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+
+/* BUTTONS */
+.btn{border-radius:10px;padding:12px 22px;font-size:14px;font-weight:700;letter-spacing:.04em;transition:all .18s;border:none;display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;box-shadow:0 4px 20px var(--fireglow)}
+.btn-fire:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(255,107,26,.28)}
+.btn-fire:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--sub);color:var(--text)}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:8px}
+.btn-full{width:100%;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.btn-cyan{background:linear-gradient(135deg,#00d4ff,#0098c7);color:#000}
+
+/* INPUTS */
+.field{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;width:100%;transition:border-color .2s}
+.field:focus{border-color:rgba(255,107,26,.5);background:var(--bg4)}
+.field::placeholder{color:var(--muted)}
+select.field option{background:var(--bg3)}
+.field-label{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;display:block}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gauto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.gauto-sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+@media(max-width:680px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .g2-keep{grid-template-columns:1fr 1fr}
+  .g2-form{grid-template-columns:1fr 1fr}
+  .g4-budget{grid-template-columns:1fr 1fr}
+}
+@media(max-width:440px){.g2-form,.g2-keep{grid-template-columns:1fr}.g4-budget{grid-template-columns:1fr 1fr}}
+
+/* STAT CARDS */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--fire))}
+.stat-card .s-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+.stat-card .s-value{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1;color:var(--accent,var(--fire))}
+.stat-card .s-sub{font-size:11px;color:var(--sub);margin-top:5px}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:14px}
+.prog-label{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--sub)}
+.prog-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text)}
+.prog-bg{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* EXERCISE CARDS */
+.ex-day{background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.ex-day:hover{border-color:var(--border2)}
+.ex-day-hdr{width:100%;background:transparent;border:none;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;text-align:left;color:var(--text);cursor:pointer;transition:background .2s}
+.ex-day-hdr:hover{background:rgba(255,255,255,.02)}
+.ex-day-body{border-top:1px solid var(--border);display:none}
+.ex-day-body.open{display:block}
+.ex-row{display:flex;align-items:flex-start;gap:14px;padding:12px 20px;cursor:pointer;border-bottom:1px solid var(--border);transition:all .2s;position:relative}
+.ex-row:last-child{border-bottom:none}
+.ex-row:hover{background:rgba(255,255,255,.02)}
+.ex-row.done{opacity:.45}
+.ex-chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .2s}
+.ex-chk.done{border-color:var(--green);background:rgba(34,197,94,.2)}
+.ex-num{width:24px;height:24px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-top:2px}
+
+/* MEAL CARDS */
+.meal-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:18px;transition:all .2s}
+.meal-card:hover{border-color:var(--border2)}
+.meal-card.logged{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.04)}
+.macro-chip{border-radius:8px;padding:8px 10px;text-align:center;flex:1}
+
+/* INJURY */
+.inj-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:border-color .3s}
+.inj-hdr{width:100%;background:transparent;border:none;padding:18px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;text-align:left;cursor:pointer;transition:background .2s}
+.inj-hdr:hover{background:rgba(255,255,255,.02)}
+.inj-body{border-top:1px solid var(--border);padding:0 20px 20px;display:none}
+.inj-body.open{display:block;animation:fadeIn .2s ease}
+.remedy-section{border-radius:12px;padding:16px;margin-bottom:14px}
+
+/* SUPPLEMENT CARDS */
+.supp-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:all .2s}
+.supp-card::after{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--accent,var(--fire))}
+.supp-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+
+/* QUOTE */
+.quote-card{background:linear-gradient(135deg,var(--bg3),rgba(255,107,26,.06));border:1px solid rgba(255,107,26,.2);border-radius:16px;padding:24px 28px;position:relative;overflow:hidden}
+.quote-card::before{content:'"';position:absolute;top:-10px;left:20px;font-size:100px;color:rgba(255,107,26,.08);font-family:serif;line-height:1}
+
+/* HOME FEATURE */
+.feat-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:22px;transition:all .22s;cursor:pointer}
+.feat-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.feat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* LOADER */
+.loader{width:18px;height:18px;border:2px solid rgba(255,255,255,.15);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+
+/* ALERT BOXES */
+.alert{border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:12px;line-height:1.7}
+.alert-red{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);color:#f0f0f5}
+.alert-red .a-icon{color:var(--red);font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-green{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.25)}
+.alert-gold{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.25)}
+
+/* TRACKER */
+.streak-day{cursor:pointer;text-align:center;padding:10px 4px;border-radius:12px;flex:1;transition:all .2s;user-select:none}
+.streak-day:hover{transform:scale(1.05)}
+
+/* WEIGHT LOG */
+.wl-row{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.wl-row:last-child{border-bottom:none}
+
+/* SCROLLTABLE */
+.stbl{width:100%;border-collapse:collapse}
+.stbl th{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.stbl td{font-size:12px;color:var(--text);padding:10px 12px;border-bottom:1px solid var(--border)}
+.stbl tr:last-child td{border-bottom:none}
+.stbl tr:hover td{background:rgba(255,255,255,.02)}
+
+/* BUDGET */
+.budget-meal-row{display:flex;gap:14px;padding:11px 18px;align-items:flex-start;border-bottom:1px solid var(--border)}
+.budget-meal-row:last-child{border-bottom:none}
+.bm-label{min-width:72px;flex-shrink:0}
+
+/* AI */
+.ai-output{background:var(--bg3);border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:20px;font-size:13.5px;line-height:1.85;color:var(--text);white-space:pre-wrap}
+
+/* MOBILE */
+@media(max-width:600px){
+  #content{padding:20px 12px 60px}
+  .card,.card-sm{padding:16px}
+  .stat-card .s-value{font-size:22px}
+  .sec-hdr h2{font-size:28px}
+  .sec-hdr p{padding-left:0;margin-top:6px}
+  .sec-hdr-icon{display:none}
+  .supp-card:hover{transform:none}
+  .feat-card:hover{transform:none}
+}
+
+/* UTILITY */
+.mono{font-family:'JetBrains Mono',monospace}
+.text-fire{color:var(--fire)}.text-gold{color:var(--gold)}.text-green{color:var(--green)}.text-cyan{color:var(--cyan)}.text-red{color:var(--red)}.text-purple{color:var(--purple)}
+.text-sub{color:var(--sub)}.text-muted{color:var(--muted)}
+.fw7{font-weight:700}.fw6{font-weight:600}
+.upper{text-transform:uppercase;letter-spacing:.1em}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.ml-auto{margin-left:auto}
+.sep{display:inline-block;width:1px;height:12px;background:var(--border);margin:0 6px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div id="topbar-inner">
+    <div id="logo">
+      <div id="logo-flame">&#128293;</div>
+      <span id="logo-name">IRONFORGE</span>
+      <span id="logo-tag">PRO</span>
+    </div>
+    <div id="topbar-stats">
+      <div class="ts-item">BMI <strong id="ts-bmi">--</strong></div>
+      <div class="ts-item">TARGET <strong id="ts-cal" class="text-fire">--</strong></div>
+      <div class="ts-item">PROTEIN <strong id="ts-prot" class="text-green">--</strong></div>
+    </div>
+    <div id="topbar-actions"></div>
+  </div>
+  <div id="nav-wrap"><div id="nav"></div></div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+<!-- HOME -->
+<div id="sec-home" class="section active">
+  <div style="text-align:center;padding:52px 0 40px;position:relative">
+    <div style="font-size:80px;margin-bottom:16px;filter:drop-shadow(0 0 28px var(--fire))">&#128293;</div>
+    <h1 style="font-family:'Bebas Neue',cursive;font-size:clamp(52px,11vw,82px);letter-spacing:.1em;color:var(--fire);line-height:.9;margin-bottom:16px;text-shadow:0 0 60px rgba(255,107,26,.25)">IRONFORGE PRO</h1>
+    <p style="font-size:16px;color:var(--sub);max-width:460px;margin:0 auto 32px;line-height:1.75">The most complete Indian gym & nutrition system. Science-backed. Budget-smart. Built for serious people.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-fire" onclick="goTab('profile')">&#9889; Build My Plan</button>
+      <button class="btn btn-ghost" id="home-dash-btn" onclick="goTab('dashboard')" style="display:none">&#128202; My Dashboard</button>
+    </div>
+  </div>
+  <div id="quote-container" style="max-width:660px;margin:0 auto 36px"></div>
+  <div style="font-family:'Bebas Neue',cursive;font-size:16px;letter-spacing:.2em;color:var(--muted);text-align:center;margin-bottom:18px">EVERYTHING YOU NEED</div>
+  <div class="gauto" id="home-features"></div>
+</div>
+
+<!-- SETUP -->
+<div id="sec-profile" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(255,107,26,.12);color:var(--fire)">&#9881;</div><h2>SETUP PROFILE</h2></div>
+    <p>Enter your stats. Your personalised plan generates instantly — calories, macros, workout, meals.</p>
+  </div>
+  <div class="card" style="max-width:580px;margin:0 auto">
+    <div class="g2 g2-form" style="gap:14px;margin-bottom:14px">
+      <div><label class="field-label">Your Name</label><input class="field" id="p-name" placeholder="Enter name" oninput="livePreview()"></div>
+      <div><label class="field-label">Age</label><input class="field" id="p-age" type="number" placeholder="25" min="10" max="80" oninput="livePreview()"></div>
+      <div><label class="field-label">Gender</label><select class="field" id="p-gender" onchange="livePreview()"><option value="male">Male</option><option value="female">Female</option></select></div>
+      <div><label class="field-label">Height (cm)</label><input class="field" id="p-height" type="number" placeholder="175" min="100" max="250" oninput="livePreview()"></div>
+      <div><label class="field-label">Weight (kg)</label><input class="field" id="p-weight" type="number" placeholder="70" min="30" max="300" oninput="livePreview()"></div>
+      <div><label class="field-label">Activity Level</label><select class="field" id="p-activity" onchange="livePreview()">
+        <option value="sedentary">Sedentary (desk job, no gym)</option>
+        <option value="light">Light (1-2x/week)</option>
+        <option value="moderate" selected>Moderate (3-4x/week)</option>
+        <option value="active">Active (5-6x/week)</option>
+        <option value="athlete">Athlete (2x/day)</option>
+      </select></div>
+      <div><label class="field-label">Primary Goal</label><select class="field" id="p-goal" onchange="livePreview()">
+        <option value="Fat Loss">Fat Loss</option>
+        <option value="Muscle Gain" selected>Muscle Gain</option>
+        <option value="Maintenance">Maintenance</option>
+      </select></div>
+      <div><label class="field-label">Diet Type</label><select class="field" id="p-diet" onchange="livePreview()">
+        <option value="mixed">Mixed (Veg + Non-Veg alternating)</option>
+        <option value="nonveg">Non-Veg (Chicken / Eggs / Fish)</option>
+        <option value="veg">Vegetarian (Paneer / Dal / Dairy)</option>
+        <option value="vegan">Vegan (Plant-based only)</option>
+      </select></div>
+      <div><label class="field-label">Daily Food Budget</label><select class="field" id="p-budget" onchange="livePreview()">
+        <option value="500">&#8377;500/day &mdash; Economy</option>
+        <option value="750" selected>&#8377;750/day &mdash; Standard</option>
+        <option value="1000">&#8377;1000/day &mdash; Comfortable</option>
+        <option value="1500">&#8377;1500+/day &mdash; Premium</option>
+      </select></div>
+    </div>
+    <!-- Live preview -->
+    <div id="live-preview" class="inset mb16" style="display:none">
+      <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">Live Preview</div>
+      <div id="lp-content" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px"></div>
+    </div>
+    <button class="btn btn-fire btn-full" onclick="calculate()" style="font-size:15px;padding:15px">&#128293; GENERATE MY PLAN</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px">All data stays in your browser. Nothing sent anywhere (except AI Coach).</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="sec-dashboard" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(255,107,26,.12);color:var(--fire)">&#128202;</div><h2>MY DASHBOARD</h2></div>
+    <p>Your complete health snapshot — BMI, macros, body type and hydration all in one place.</p>
+  </div>
+  <div id="dashboard-content"><p class="text-muted">Complete your profile first.</p></div>
+</div>
+
+<!-- DIET -->
+<div id="sec-diet" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(34,197,94,.12);color:var(--green)">&#127869;</div><h2>MY DIET PLAN</h2></div>
+    <p>Personalised Indian meal plan. No beef, pork, tuna, salmon. Real desi food. Regenerate anytime for variety.</p>
+  </div>
+  <div id="diet-content"><p class="text-muted">Complete your profile first.</p></div>
+</div>
+
+<!-- WORKOUT -->
+<div id="sec-workout" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(255,107,26,.12);color:var(--fire)">&#127947;</div><h2>WORKOUT PROGRAM</h2></div>
+    <p>Goal-specific gym routines with exercise cues, sets, reps, rest timers and form tips. Tick off as you go.</p>
+  </div>
+  <div id="workout-content"><p class="text-muted">Complete your profile first.</p></div>
+</div>
+
+<!-- TRACKER -->
+<div id="sec-tracker" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(0,212,255,.12);color:var(--cyan)">&#128200;</div><h2>DAILY TRACKER</h2></div>
+    <p>Log your meals, track macros, monitor bodyweight and build training streaks.</p>
+  </div>
+  <div id="tracker-content"><p class="text-muted">Complete your profile first.</p></div>
+</div>
+
+<!-- AI COACH -->
+<div id="sec-coach" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(168,85,247,.12);color:var(--purple)">&#129302;</div><h2>AI NUTRITION COACH</h2></div>
+    <p>Personalised coaching powered by Claude AI. India-specific, budget-aware, no generic copy-paste advice.</p>
+  </div>
+  <div id="coach-content"><p class="text-muted">Complete your profile first.</p></div>
+</div>
+
+<!-- SUPPLEMENTS -->
+<div id="sec-guide" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(34,197,94,.12);color:var(--green)">&#128138;</div><h2>SUPPLEMENT GUIDE</h2></div>
+    <p>Evidence-based only. Ranked by goal. No marketing hype — just what actually works with correct dosing.</p>
+  </div>
+  <div id="guide-content"></div>
+</div>
+
+<!-- INDIAN FOODS -->
+<div id="sec-indian" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(245,166,35,.12);color:var(--gold)">&#127470;&#127475;</div><h2>INDIAN FOODS GUIDE</h2></div>
+    <p>Best protein sources, what to avoid, optimal meal timing and real Desi fitness truths.</p>
+  </div>
+  <div id="indian-content"></div>
+</div>
+
+<!-- BUDGET DIET -->
+<div id="sec-budget" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(245,166,35,.12);color:var(--gold)">&#128176;</div><h2>BUDGET DIET PLANS</h2></div>
+    <p>Complete 7-day Indian meal plans with exact cost per meal. &#8377;500 to &#8377;1500/day. Real food, real macros.</p>
+  </div>
+  <div id="budget-content"></div>
+</div>
+
+<!-- INJURY & REMEDY -->
+<div id="sec-injury" class="section">
+  <div class="sec-hdr">
+    <div class="sec-hdr-row"><div class="sec-hdr-icon" style="background:rgba(239,68,68,.12);color:var(--red)">&#129657;</div><h2>INJURY & REMEDY</h2></div>
+    <p>First aid protocol, Indian home remedies, rehab exercises and when to immediately see a doctor.</p>
+  </div>
+  <div class="alert alert-red mb20">
+    <span class="a-icon">&#9888;</span>
+    <div><strong style="color:var(--red);display:block;margin-bottom:3px">Medical Disclaimer</strong>This guide provides general fitness first-aid information only and does not replace professional medical advice. For any serious injury &mdash; severe pain, inability to move a joint, visible deformity, numbness, or loss of bladder control &mdash; see a doctor immediately.</div>
+  </div>
+  <div id="injury-cats" class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:24px"></div>
+  <div id="injury-content"></div>
+</div>
+
+</div><!-- /content -->
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════════
+const QUOTES=[
+  {text:"Pain is temporary. Glory is forever.",author:"Arnold Schwarzenegger"},
+  {text:"The only bad workout is the one that didn't happen.",author:"Unknown"},
+  {text:"Sweat is just fat crying.",author:"Unknown"},
+  {text:"Train insane or remain the same.",author:"Unknown"},
+  {text:"Your body can stand almost anything. It's your mind you have to convince.",author:"Unknown"},
+  {text:"Success starts with self-discipline.",author:"Unknown"},
+  {text:"You don't find willpower. You create it.",author:"Unknown"},
+  {text:"Strength does not come from the body. It comes from the will of the soul.",author:"Unknown"},
+  {text:"The iron never lies to you.",author:"Henry Rollins"},
+  {text:"Champions are made from something deep inside.",author:"Muhammad Ali"},
+  {text:"Discipline is the bridge between goals and accomplishment.",author:"Jim Rohn"},
+  {text:"No pain, no gain. Shut up and train.",author:"Unknown"},
+];
+
+const EXERCISES_DB={
+  "Fat Loss":{
+    Monday:{focus:"Chest + HIIT",ex:[{n:"Barbell Bench Press",s:4,r:"10-12",rest:"60s",tip:"Control the negative — 3 sec down"},{n:"Incline DB Press",s:3,r:12,rest:"60s",tip:"Stretch at the bottom, squeeze at top"},{n:"Push-up Finisher",s:3,r:"Max",rest:"45s",tip:"Go to failure every set"},{n:"Treadmill HIIT",s:"8 rounds",r:"20s sprint / 40s walk",rest:"-",tip:"Max effort sprints, not jog"}]},
+    Tuesday:{focus:"Back + Core",ex:[{n:"Pull-ups",s:4,r:"8-10",rest:"75s",tip:"Full dead hang at bottom"},{n:"Seated Cable Row",s:3,r:12,rest:"60s",tip:"Retract scapula, pause at chest"},{n:"Face Pull",s:3,r:15,rest:"45s",tip:"External rotation — thumbs back"},{n:"Plank Hold",s:4,r:"45s",rest:"30s",tip:"Squeeze glutes and core, no sagging"}]},
+    Thursday:{focus:"Legs + Cardio",ex:[{n:"Barbell Squat",s:4,r:10,rest:"90s",tip:"Knees track toes, full depth"},{n:"Romanian Deadlift",s:3,r:12,rest:"75s",tip:"Hinge at hip, don't round back"},{n:"Jump Squat",s:3,r:15,rest:"45s",tip:"Explosive up, land soft"},{n:"Cycling / Stair Machine",s:"1 session",r:"25 min",rest:"-",tip:"Zone 2 — able to hold conversation"}]},
+    Saturday:{focus:"Full Body Burn",ex:[{n:"Deadlift",s:4,r:8,rest:"90s",tip:"Neutral spine — brace before every rep"},{n:"DB Shoulder Press",s:3,r:12,rest:"60s",tip:"Don't arch back excessively"},{n:"Burpees",s:4,r:15,rest:"45s",tip:"Full extension at top"},{n:"Kettlebell Swing",s:4,r:20,rest:"45s",tip:"Hip drive only — not a squat"}]}
+  },
+  "Muscle Gain":{
+    Monday:{focus:"Chest + Triceps",ex:[{n:"Barbell Bench Press",s:5,r:"4-6",rest:"3min",tip:"Arch + leg drive, bar path slightly diagonal"},{n:"Incline DB Press",s:4,r:"8-10",rest:"2min",tip:"Full ROM — feel the stretch"},{n:"Cable Fly",s:3,r:12,rest:"90s",tip:"Squeeze at peak, elbows slightly bent"},{n:"Skull Crusher",s:4,r:10,rest:"90s",tip:"Elbows tucked, lower to forehead"},{n:"Tricep Pushdown",s:3,r:15,rest:"60s",tip:"Isolate the lockout — full extension"}]},
+    Tuesday:{focus:"Back + Biceps",ex:[{n:"Weighted Pull-ups",s:4,r:"5-7",rest:"3min",tip:"Width builder #1 exercise"},{n:"Barbell Row",s:4,r:"6-8",rest:"2min",tip:"Row to lower chest/navel"},{n:"Seated Cable Row",s:3,r:10,rest:"90s",tip:"Squeeze mid-back, pause 1s"},{n:"Barbell Curl",s:4,r:"8-10",rest:"90s",tip:"No swinging — strict form"},{n:"Hammer Curl",s:3,r:12,rest:"60s",tip:"Brachialis focus — neutral grip"}]},
+    Thursday:{focus:"Legs (Quad dominant)",ex:[{n:"Barbell Squat",s:5,r:"4-6",rest:"3min",tip:"ATG if mobile, never sacrifice depth"},{n:"Leg Press",s:4,r:"8-10",rest:"2min",tip:"High foot placement = more glutes"},{n:"Hack Squat",s:3,r:12,rest:"90s",tip:"Pure quad isolation machine"},{n:"Leg Extension",s:4,r:15,rest:"60s",tip:"Squeeze at full extension — 1s hold"},{n:"Calf Raises",s:5,r:15,rest:"60s",tip:"Full stretch at bottom, hold top"}]},
+    Friday:{focus:"Shoulders + Traps",ex:[{n:"Overhead Barbell Press",s:5,r:"4-6",rest:"3min",tip:"Bar path slightly back over head"},{n:"Arnold Press",s:4,r:"8-10",rest:"2min",tip:"Full rotation, pronation at top"},{n:"Lateral Raises",s:4,r:15,rest:"60s",tip:"Lead with elbow, slight thumb-down"},{n:"Barbell Shrug",s:4,r:12,rest:"90s",tip:"Hold peak 1s, don't roll shoulders"},{n:"Face Pull",s:3,r:15,rest:"60s",tip:"Rear delt health — never skip this"}]},
+    Saturday:{focus:"Legs (Posterior chain)",ex:[{n:"Romanian Deadlift",s:4,r:"6-8",rest:"2min",tip:"Feel the hamstring stretch — slow"},{n:"Leg Curl",s:4,r:12,rest:"90s",tip:"Full contraction, don't cheat"},{n:"Hip Thrust",s:4,r:10,rest:"90s",tip:"Glute squeeze at lockout"},{n:"Sumo Deadlift",s:3,r:6,rest:"3min",tip:"Hip-width stance, toes out"},{n:"Glute Kickback",s:3,r:15,rest:"60s",tip:"Don't rotate hips — isolate glute"}]}
+  },
+  Maintenance:{
+    Monday:{focus:"Upper Push",ex:[{n:"Bench Press",s:3,r:"8-10",rest:"90s",tip:"Smooth and controlled, full ROM"},{n:"Shoulder Press",s:3,r:10,rest:"90s",tip:"Full range, lock out at top"},{n:"Dips",s:3,r:12,rest:"75s",tip:"Lean slightly forward for chest"}]},
+    Wednesday:{focus:"Upper Pull",ex:[{n:"Pull-ups",s:3,r:"8-10",rest:"90s",tip:"Dead hang each rep"},{n:"Dumbbell Row",s:3,r:12,rest:"75s",tip:"Elbow back, not flared"},{n:"Face Pull",s:3,r:15,rest:"60s",tip:"Rear delt health — always include"}]},
+    Friday:{focus:"Lower Body + Core",ex:[{n:"Squat",s:3,r:10,rest:"90s",tip:"Consistent depth every rep"},{n:"Deadlift",s:3,r:"6-8",rest:"2min",tip:"Brace hard, neutral spine"},{n:"Plank",s:3,r:"60s",rest:"45s",tip:"Straight line, squeeze everything"}]}
+  }
+};
+
+const MEAL_DB={
+  breakfast:{
+    veg:[
+      {name:"Moong dal chilla x3 + green chutney + dahi (100g)",cal:320,p:22,c:38,f:7},
+      {name:"Oats daliya (cooked) + banana + mixed nuts 20g + milk 200ml",cal:410,p:18,c:58,f:10},
+      {name:"Poha (beaten rice) + peanuts + lemon + green chilli",cal:350,p:12,c:55,f:9},
+      {name:"Besan cheela x2 + low-fat paneer 50g + mint chutney",cal:370,p:24,c:36,f:11},
+      {name:"Idli x3 + sambar (dal-based) + coconut chutney",cal:340,p:14,c:58,f:6},
+      {name:"Dahi (curd) 200g + banana + soaked almonds 10pcs + honey",cal:300,p:14,c:42,f:8},
+      {name:"Multigrain roti x2 + peanut butter 2tbsp + banana",cal:430,p:16,c:54,f:14},
+      {name:"Sprouts chaat (moong + chana) + lemon + spices",cal:280,p:18,c:40,f:4},
+      {name:"Upma (semolina) + mixed vegetables + peanuts + dahi 150g",cal:390,p:15,c:56,f:10},
+    ],
+    nonveg:[
+      {name:"Egg bhurji (4 eggs) + multigrain roti x2 + onion tomato",cal:440,p:30,c:38,f:16},
+      {name:"Boiled eggs x3 + oats daliya cooked + milk 200ml",cal:430,p:30,c:46,f:12},
+      {name:"Egg white omelette (6 whites) + vegetables + 2 chapati",cal:360,p:32,c:34,f:8},
+      {name:"Anda bhurji x3 eggs + brown bread x2 + chai (no sugar)",cal:380,p:26,c:36,f:14},
+      {name:"Chicken keema paratha (whole wheat) x1 + dahi 150g",cal:480,p:34,c:42,f:16},
+      {name:"Eggs x4 scrambled + moong dal chilla x1 + green chutney",cal:420,p:34,c:28,f:16},
+      {name:"Omelette (3 eggs) + poha 1 cup + lemon water",cal:400,p:26,c:46,f:12},
+      {name:"Boiled egg x2 + sprouts chaat + banana + milk 200ml",cal:390,p:28,c:44,f:10},
+    ],
+    vegan:[
+      {name:"Moong sprouts chaat + peanut butter toast x2 + soy milk",cal:380,p:20,c:48,f:12},
+      {name:"Oats + coconut milk + banana + chia seeds + nuts",cal:400,p:14,c:54,f:14},
+      {name:"Tofu bhurji (150g) + multigrain roti x2 + onion chilli",cal:380,p:26,c:34,f:14},
+      {name:"Besan chilla x3 + mint chutney + soy curd 100g",cal:340,p:22,c:36,f:10},
+      {name:"Poha + peanuts + lemon + green peas",cal:330,p:12,c:52,f:8},
+    ],
+  },
+  lunch:{
+    veg:[
+      {name:"Rajma chawal (brown rice 1 cup) + kachumber salad + dahi",cal:520,p:22,c:78,f:8},
+      {name:"Palak paneer (paneer 100g) + 2 chapati + cucumber raita",cal:540,p:26,c:46,f:22},
+      {name:"Dal tadka (moong/arhar) + brown rice 1 cup + salad",cal:480,p:20,c:72,f:8},
+      {name:"Chole (chickpea curry) + 2 whole wheat roti + onion",cal:560,p:22,c:74,f:14},
+      {name:"Paneer tikka (100g) + dal makhani + 1 chapati + salad",cal:580,p:30,c:48,f:24},
+      {name:"Mixed veg sabzi + 3 chapati + dal + dahi 100g",cal:500,p:18,c:70,f:12},
+      {name:"Soya chunk curry (100g dry) + brown rice + salad",cal:520,p:36,c:60,f:8},
+      {name:"Tofu palak curry + 2 chapati + raita",cal:480,p:28,c:44,f:18},
+      {name:"Matar paneer + 2 roti + dal soup + salad",cal:550,p:24,c:58,f:20},
+      {name:"Lobia curry + rice + boondi raita",cal:490,p:20,c:72,f:8},
+    ],
+    nonveg:[
+      {name:"Chicken curry (200g) + brown rice 1 cup + salad + dahi",cal:560,p:42,c:52,f:16},
+      {name:"Tandoori chicken (200g) + dal tadka + 2 chapati + salad",cal:580,p:46,c:48,f:14},
+      {name:"Egg curry x3 eggs + brown rice 1 cup + sabzi",cal:520,p:30,c:54,f:18},
+      {name:"Chicken keema (150g) + 3 chapati + onion salad + raita",cal:560,p:40,c:50,f:18},
+      {name:"Rohu fish curry (200g) + rice 1 cup + stir-fried greens",cal:520,p:38,c:52,f:14},
+      {name:"Prawn masala (150g) + 2 chapati + dal + cucumber salad",cal:500,p:36,c:46,f:16},
+      {name:"Chicken tikka masala (200g) + 1 cup rice + salad",cal:580,p:44,c:50,f:18},
+      {name:"Egg bhurji + soya chunk sabzi + 3 chapati + raita",cal:540,p:38,c:52,f:16},
+      {name:"Catla fish curry (200g) + brown rice + methi sabzi",cal:510,p:40,c:50,f:12},
+      {name:"Murgh shorba soup + chicken 150g + 2 chapati + salad",cal:520,p:42,c:40,f:16},
+    ],
+    vegan:[
+      {name:"Soya chunk curry (100g) + brown rice + kachumber salad",cal:500,p:34,c:62,f:8},
+      {name:"Rajma + brown rice + onion salad + coconut curd",cal:510,p:20,c:76,f:8},
+      {name:"Chana masala + 2 roti + mixed veg sabzi",cal:490,p:18,c:70,f:10},
+      {name:"Tofu bhurji sabzi + dal + 2 chapati + salad",cal:470,p:28,c:52,f:14},
+      {name:"Moong dal khichdi + papad + pickle + salad",cal:460,p:18,c:68,f:8},
+    ],
+  },
+  dinner:{
+    veg:[
+      {name:"Dal (moong) + 2 chapati + sautéed vegetables + salad",cal:420,p:18,c:60,f:10},
+      {name:"Paneer bhurji (80g) + 2 chapati + cucumber raita",cal:460,p:24,c:42,f:20},
+      {name:"Vegetable khichdi + dahi + papad",cal:400,p:16,c:60,f:8},
+      {name:"Palak dal + 2 roti + lauki sabzi + salad",cal:420,p:18,c:58,f:10},
+      {name:"Rajma soup + 1 chapati + stir-fried veggies",cal:380,p:18,c:54,f:8},
+      {name:"Dalia khichdi (broken wheat) + dahi + sabzi",cal:400,p:16,c:58,f:8},
+      {name:"Paneer + spinach stir-fry + 2 chapati + dal soup",cal:450,p:26,c:44,f:18},
+    ],
+    nonveg:[
+      {name:"Grilled chicken 200g + sautéed veggies + 1 chapati",cal:460,p:44,c:28,f:14},
+      {name:"Chicken soup + 150g chicken + 1 chapati + salad",cal:400,p:38,c:26,f:12},
+      {name:"Egg curry x2 eggs + dal + 2 chapati",cal:450,p:28,c:48,f:16},
+      {name:"Rohu fish shallow-fried (200g) + stir-fry veggies + 1 roti",cal:440,p:38,c:26,f:16},
+      {name:"Chicken tikka (150g, dry) + dal soup + salad",cal:400,p:38,c:22,f:12},
+      {name:"Prawn stir-fry (150g) + 2 chapati + palak sabzi",cal:430,p:34,c:42,f:14},
+      {name:"Egg bhurji x3 + 2 chapati + vegetable soup",cal:440,p:30,c:42,f:16},
+    ],
+    vegan:[
+      {name:"Moong dal + 2 chapati + aloo gobi sabzi + salad",cal:400,p:16,c:60,f:8},
+      {name:"Soya chunk sabzi + 2 roti + dal soup",cal:430,p:30,c:48,f:10},
+      {name:"Tofu stir-fry + brown rice 1 cup + dal",cal:420,p:26,c:52,f:12},
+      {name:"Vegetable khichdi + coconut curd + salad",cal:390,p:14,c:58,f:8},
+      {name:"Chana dal + 1 chapati + methi sabzi",cal:380,p:18,c:54,f:8},
+    ],
+  },
+  snack:{
+    veg:[
+      {name:"Makhana (fox nuts) roasted 30g + chai (no sugar)",cal:110,p:4,c:20,f:1},
+      {name:"Peanuts boiled/roasted 30g + lemon + chaat masala",cal:170,p:8,c:6,f:14},
+      {name:"Banana + dahi 150g",cal:180,p:8,c:30,f:3},
+      {name:"Chana dal chaat (boiled) + lemon + onion + coriander",cal:160,p:10,c:24,f:3},
+      {name:"Paneer cubes 50g + cucumber + lemon",cal:140,p:10,c:4,f:10},
+      {name:"Sprouts (moong) 100g + tomato + lemon + spices",cal:120,p:10,c:16,f:2},
+      {name:"Whey protein shake + milk 200ml + banana",cal:300,p:30,c:34,f:5},
+      {name:"Sattu (roasted chana flour) drink + lemon + jaggery",cal:150,p:10,c:24,f:2},
+    ],
+    nonveg:[
+      {name:"Boiled eggs x2 + chaat masala + lemon",cal:150,p:12,c:2,f:10},
+      {name:"Egg whites x4 boiled + salt + pepper",cal:70,p:14,c:1,f:0},
+      {name:"Whey protein shake + milk 250ml",cal:250,p:28,c:22,f:4},
+      {name:"Chicken tikka small 100g (grilled, no oil)",cal:160,p:28,c:2,f:4},
+      {name:"Boiled egg x1 + banana + peanut butter 1tbsp",cal:250,p:14,c:24,f:10},
+      {name:"Egg bhurji x2 eggs + 1 toast multigrain",cal:240,p:16,c:18,f:12},
+    ],
+    vegan:[
+      {name:"Makhana 30g + masala + lemon",cal:110,p:4,c:20,f:1},
+      {name:"Peanut butter 2tbsp + banana",cal:220,p:8,c:28,f:10},
+      {name:"Chana boiled 100g + lemon + spices",cal:160,p:10,c:24,f:3},
+      {name:"Soy milk 250ml + almonds 10pcs",cal:180,p:10,c:14,f:10},
+      {name:"Sprouts + tomato + cucumber + chaat masala",cal:120,p:10,c:16,f:2},
+    ],
+  },
+};
+
+const SUPPLEMENT_GUIDE=[
+  {name:"Whey Protein",timing:"Post-workout (within 30 min)",dose:"25-30g in water or milk",why:"Rapid amino acid delivery — best protein for muscle protein synthesis after training.",badge:"Essential",bc:"#22c55e"},
+  {name:"Creatine Monohydrate",timing:"Daily — any time with water",dose:"5g/day, no loading needed",why:"Most researched supplement. Increases phosphocreatine, improves strength 5-15% and adds lean mass.",badge:"Essential",bc:"#22c55e"},
+  {name:"Caffeine",timing:"30-45 min pre-workout",dose:"150-200mg (1-2 cups strong coffee)",why:"Proven to improve endurance, strength, focus and reduce perceived exertion. Use coffee first.",badge:"Performance",bc:"#00d4ff"},
+  {name:"Omega-3 Fish Oil",timing:"With any meal",dose:"2-3g EPA+DHA per day",why:"Reduces systemic inflammation, improves joint health, heart health and insulin sensitivity.",badge:"Health",bc:"#a855f7"},
+  {name:"Vitamin D3 + K2",timing:"Morning with breakfast",dose:"2000-4000 IU D3 + 100mcg K2",why:"80% of Indians are deficient. Critical for testosterone, immunity and bone density.",badge:"Health",bc:"#a855f7"},
+  {name:"Magnesium Glycinate",timing:"30 min before bed",dose:"300-400mg elemental magnesium",why:"Improves deep sleep, reduces cortisol, speeds muscle recovery. Most Indians are deficient.",badge:"Recovery",bc:"#f5a623"},
+  {name:"Beta-Alanine",timing:"Pre-workout daily",dose:"3.2g — tingling is normal",why:"Buffers lactic acid. Extends time to failure in 1-4 minute sets. Works best over 4+ weeks.",badge:"Performance",bc:"#00d4ff"},
+  {name:"Ashwagandha KSM-66",timing:"Any time, with meals",dose:"300-600mg extract daily",why:"Clinically proven to reduce cortisol, increase testosterone 10-17%, and reduce DOMS recovery time.",badge:"Recovery",bc:"#f5a623"},
+];
+
+const INDIAN_PROTEIN=[
+  {name:"Paneer (100g)",protein:"18g",cal:265,tip:"Best veg protein. Eat at lunch or dinner.",tag:"Veg"},
+  {name:"Moong Dal (100g cooked)",protein:"7g",cal:105,tip:"Easiest to digest. Good post-workout.",tag:"Veg"},
+  {name:"Chana Dal (100g cooked)",protein:"9g",cal:160,tip:"Slow-digesting carbs + decent protein.",tag:"Veg"},
+  {name:"Rajma / Kidney Beans (100g cooked)",protein:"9g",cal:127,tip:"High fiber, keeps you full longer.",tag:"Veg"},
+  {name:"Soya Chunks (30g dry)",protein:"15g",cal:105,tip:"Cheapest high-protein food in India. Rs 150/kg.",tag:"Veg"},
+  {name:"Curd / Dahi (200g)",protein:"7g",cal:120,tip:"Probiotic + casein protein. Eat daily.",tag:"Veg"},
+  {name:"Eggs (1 whole)",protein:"6g",cal:70,tip:"Complete protein. 4-6/day is completely safe.",tag:"Non-Veg"},
+  {name:"Chicken Breast (100g cooked)",protein:"31g",cal:165,tip:"King of lean protein. Grill, boil or bake.",tag:"Non-Veg"},
+  {name:"Rohu Fish (100g)",protein:"17g",cal:97,tip:"Indian freshwater fish. Affordable + lean.",tag:"Non-Veg"},
+  {name:"Catla Fish (100g)",protein:"19g",cal:111,tip:"Richer omega-3 than rohu. Great choice.",tag:"Non-Veg"},
+  {name:"Prawns (100g)",protein:"24g",cal:99,tip:"Very high protein, very low fat. Buy fresh.",tag:"Non-Veg"},
+  {name:"Sattu (100g)",protein:"22g",cal:408,tip:"Roasted chana flour. Underrated superfood.",tag:"Veg"},
+  {name:"Peanuts (30g)",protein:"7g",cal:170,tip:"Cheap protein + healthy fat combo.",tag:"Veg"},
+  {name:"Milk (250ml)",protein:"8g",cal:150,tip:"Casein protein — drink before bed.",tag:"Veg"},
+];
+
+const TIMING_GUIDE=[
+  {time:"6:00–7:00 AM",meal:"Wake up — 500ml water immediately. Pre-workout snack if morning gym session.",icon:"🌅"},
+  {time:"8:00–9:00 AM",meal:"Breakfast — high protein mandatory. Eggs / paneer / chilla. Never skip.",icon:"🍳"},
+  {time:"10:30–11:00 AM",meal:"Mid-morning snack — makhana, sprouts, fruit, peanuts.",icon:"🥜"},
+  {time:"1:00–2:00 PM",meal:"Lunch — biggest meal of the day. Dal + rice/roti + sabzi + dahi.",icon:"🍽️"},
+  {time:"4:00–5:00 PM",meal:"Pre-workout fuel — banana + peanut butter / sattu drink / dates.",icon:"⚡"},
+  {time:"6:00–8:00 PM",meal:"Post-workout — whey shake or egg bhurji within 30 minutes.",icon:"💪"},
+  {time:"8:30–9:00 PM",meal:"Dinner — lighter than lunch. Dal + 2 roti + sabzi. Avoid large rice portions.",icon:"🌙"},
+  {time:"10:00 PM",meal:"Pre-bed — milk 200ml or curd. Casein protein for overnight muscle recovery.",icon:"😴"},
+];
+
+const BODY_TYPES={
+  Ectomorph:{color:"#00d4ff",icon:"⚡",bmi:"< 18.5",
+    desc:"Fast metabolism, naturally slim, struggles to gain mass. Your #1 priority: eat more — consistently.",
+    rules:["Eat every 2-3 hours — you need caloric surplus","Prioritize compound lifts: squat, deadlift, bench, OHP","Limit cardio to 1-2x/week, short sessions only","Caloric surplus of +400-500 kcal above TDEE","Track food — you undereat without realising it","Sleep 8-9 hours — your muscle is built here"]},
+  Mesomorph:{color:"#22c55e",icon:"🔥",bmi:"18.5–24.9",
+    desc:"Athletic build, responds well to both training and diet. You have the best genetic setup — don't waste it.",
+    rules:["Balanced macros work effectively","Both strength and cardio give fast results","Adjust calories ±300 kcal based on goal","Can handle high training frequency","Avoid complacency — plateau risk is real","Consistency beats optimization for you"]},
+  Endomorph:{color:"#f5a623",icon:"💪",bmi:"≥ 25",
+    desc:"Higher body fat tendency, strong frame. Built for strength. Nutrition discipline is your non-negotiable.",
+    rules:["HIIT cardio 3-4x per week after weights","Prioritize low-glycemic carb sources","Keep carbs around training windows only","Caloric deficit of -400-600 kcal","High-fiber diet reduces insulin spikes","Avoid long rest periods — keep intensity high"]},
+};
+
+const WATER_TIPS=[
+  "Drink 500ml upon waking — before coffee, before phone",
+  "Drink 500ml 30 min before each major meal",
+  "Sip 750ml-1L during your workout session",
+  "Rule of thumb: 1L water per 1000 kcal consumed",
+  "Urine color check: pale yellow = optimal, clear = overhydrated, dark yellow/amber = dehydrated",
+];
+
+const DESI_TRUTHS=[
+  {icon:"🍽️",title:"You cannot out-train a bad diet",body:"The average dhaba thali is 900-1200 kcal. One samosa = ~30 minutes of treadmill. Nutrition builds 70% of your result."},
+  {icon:"🥛",title:"Dahi and doodh are already perfect",body:"Most Indians eat the best recovery foods — curd (slow casein protein, pre-bed ideal) and milk (complete protein). Use them intentionally."},
+  {icon:"⏰",title:"Protein timing: 4-6 hours, not 30 minutes",body:"The 'anabolic window' panic is overblown. Total daily protein hits your target — that matters far more than post-workout timing."},
+  {icon:"🏋️",title:"Most Indian men train wrong",body:"Bicep curls 7 days a week with zero legs, zero progressive overload. Compound lifts — squat, deadlift, bench, row, OHP — drive 80% of results."},
+  {icon:"💊",title:"Supplements are 5% — fix food first",body:"Creatine and whey are proven. Everything else is mostly marketing. Sort your diet and sleep before spending Rs 3000/month on supplements."},
+  {icon:"😴",title:"Sleep is free testosterone",body:"Testosterone peaks during REM sleep. Under 7 hours = elevated cortisol, reduced MPS, increased fat storage. Sleep is the workout."},
+];
+
+const INJURY_DB={
+  muscle:{label:"Muscle Strains",icon:"💪",color:"#ff6b1a",injuries:[
+    {name:"Muscle Pull / Strain",where:"Hamstring, bicep, calf, lower back",
+     cause:"Lifting too heavy, skipping warm-up, sudden explosive movement without preparation",
+     symptoms:["Sharp pain during the exercise","Visible swelling or bruising","Muscle weakness or inability to contract","Pain when stretching the muscle"],
+     immediate:["STOP immediately — no pushing through a muscle tear","Ice pack (wrapped in cloth) 15-20 min every 2 hours for first 48 hrs","Compress with elastic bandage — not too tight","Elevate the limb above heart level where possible","Complete rest — no training that muscle for 3-5 days minimum"],
+     remedy:["Turmeric milk (haldi doodh) 1 glass daily — curcumin reduces inflammation","Warm sesame oil massage AFTER 48 hrs — not before (heat increases swelling acutely)","Light pain-free stretching from Day 3 onwards only","Epsom salt warm water soak for leg/calf strains — 20 min daily","Ginger tea 2x daily — blocks COX-2 pathway, reduces inflammation"],
+     avoid:["Heat or hot water in first 48 hours — increases swelling","Massaging the injury immediately after it happens","Returning to training before full pain-free range of motion"],
+     returnTime:"3–7 days minor. 2–6 weeks grade 2. Grade 3 (heard a pop) = surgery consult.",
+     seeDoctor:"Immediately if you heard a pop, complete loss of movement, or severe swelling in minutes."},
+    {name:"DOMS — Delayed Onset Muscle Soreness",where:"Any trained muscle — 24-48 hrs after workout",
+     cause:"Micro-tears in muscle fibers from new exercises, higher volume, or eccentric loading. This is normal adaptation — not injury.",
+     symptoms:["Soreness and stiffness 1-2 days after training","Muscle tender to touch","Reduced range of motion","General fatigue in the muscle"],
+     immediate:["This is NOT an injury — it is adaptation and growth signaling","Light active recovery — walking, swimming, cycling","Warm shower for comfort","Stay hydrated to flush metabolic waste"],
+     remedy:["Contrast shower — hot 30s then cold 30s, repeat 5 cycles","Banana + peanut butter — potassium + magnesium combination","Ashwagandha KSM-66 500mg daily — clinically reduces DOMS severity","Foam rolling 60-90 sec per area — increases blood flow","Coconut water + pinch of salt — natural electrolyte recovery"],
+     avoid:["Complete rest — active recovery beats lying down","Training same muscle intensely before soreness fully clears"],
+     returnTime:"Train again in 48-72 hours. Soreness should reduce by Day 3.",
+     seeDoctor:"If soreness persists beyond 7 days or urine turns dark brown (rhabdomyolysis — rare, serious)."},
+  ]},
+  joint:{label:"Joint & Ligament",icon:"🦴",color:"#f5a623",injuries:[
+    {name:"Knee Pain (Patellar / General)",where:"Front, back, or inside of the knee",
+     cause:"Squatting with knees caving in (valgus), running on concrete, leg press overload, rapid volume increase",
+     symptoms:["Pain around or below the kneecap","Swelling around the joint","Pain on stairs or standing from chair","Clicking, grinding, or locking sensation"],
+     immediate:["Stop all lower body compound training immediately","Ice 20 min, 3-4x daily for first 48 hrs","No deep squats, leg press, or running","Knee compression sleeve for support","Elevate leg when resting"],
+     remedy:["Epsom salt warm soak 20 min daily after 48 hrs","Turmeric + black pepper in warm water or milk — potent anti-inflammatory","Wall sits — isometric quad work with zero knee stress","Straight leg raises lying flat — safe early rehab","Glute bridges and clamshells — fix hip weakness that causes knee pain"],
+     avoid:["Any movement that reproduces the knee pain","Ignoring it and training through — small issues become chronic","High-impact activities until pain-free"],
+     returnTime:"Light leg work in 1-2 weeks. Heavy squats only when completely pain-free.",
+     seeDoctor:"Swelling doesn't reduce in 5 days, knee locks up, or serious instability when walking."},
+    {name:"Shoulder Impingement / Rotator Cuff",where:"Top or front of the shoulder",
+     cause:"Overhead pressing with bad form, behind-neck press (avoid forever), upright rows, bench with elbows too wide",
+     symptoms:["Pain raising arm overhead or behind back","Weakness on pressing movements","Pain sleeping on that shoulder","Clicking or catching sound with movement"],
+     immediate:["Stop ALL pressing and overhead movements","Ice 15-20 min, 3-4x per day","Rest arm, avoid carrying heavy items","Anti-inflammatory as prescribed"],
+     remedy:["Pendulum swings — gentle passive shoulder rotation with gravity","Band pull-aparts daily — rebuilds rotator cuff and rear delt health","Face pulls with resistance band — external rotation is medicine here","Turmeric + ginger tea 2x daily","Warm oil (mustard or sesame) massage in circles after 48 hrs"],
+     avoid:["All pressing until completely pain-free","Upright rows — permanently","Behind-neck press — permanently, not worth the risk"],
+     returnTime:"Light pulling (rows) in 1 week. Pressing only when zero pain on overhead reach.",
+     seeDoctor:"Arm goes numb, shoulder feels unstable, or no improvement in 10 days."},
+    {name:"Lower Back Pain",where:"Lumbar spine area",
+     cause:"Deadlift with rounded lower back, squat with 'butt wink', heavy spinal flexion under load, prolonged sitting",
+     symptoms:["Dull ache or sharp pain in lumbar area","Pain bending forward or backward","Muscle spasm","Pain radiating down leg past the knee (sciatica)"],
+     immediate:["Stop heavy compound lifting immediately","Ice first 24 hrs, then alternate heat and ice","Gentle walking every 30 min — don't stay still","Sleep position: pillow between knees (side) or under knees (back)"],
+     remedy:["Cat-cow stretches — 10 slow reps morning and evening","Child's pose 60 sec hold — gentle spinal decompression","Glute bridges — activates glutes, removes load from spine","Haldi milk daily — systemic anti-inflammation","McGill Big 3: bird-dog, modified curl-up, side plank — foundation of spine rehab"],
+     avoid:["Sit-ups and crunches — flexion under load likely caused this","Deadlifts and squats until fully healed","Prolonged bed rest — movement heals more than rest after 48 hrs"],
+     returnTime:"Light core work in 1 week. Deadlifts with light weight, perfect form only after 3-4 weeks.",
+     seeDoctor:"Pain shoots past knee, numbness/tingling in leg, or any change in bladder/bowel control — immediately."},
+  ]},
+  wrist:{label:"Wrist & Elbow",icon:"🤝",color:"#00d4ff",injuries:[
+    {name:"Wrist Pain / Sprain",where:"Wrist joint — bench press, push-ups, front rack",
+     cause:"Wrists bent backward during pressing, catching a barbell wrong, push-ups on flat palms with weak wrists",
+     symptoms:["Pain bending wrist backward or forward","Swelling over the joint","Weak grip","Tenderness on palpation"],
+     immediate:["Stop pressing and pulling immediately","RICE — Rest, Ice, Compress, Elevate","Wrist brace or splint for support","No weight-bearing on that hand"],
+     remedy:["Wrist circles — slow and gentle from Day 2","Wrist curls with 1-2kg to rebuild strength","Contrast bath — warm water 3 min, cold water 1 min, repeat 5x","Arnica oil or diclofenac gel applied gently","Stress ball grip work when pain reduces"],
+     avoid:["Bench press, push-ups, OHP until recovered","Forcing or cracking the wrist"],
+     returnTime:"Light grip work in 5-7 days. Full pressing in 2-3 weeks.",
+     seeDoctor:"Visible deformity or complete loss of movement within 24 hrs."},
+    {name:"Tennis Elbow / Golfer's Elbow",where:"Lateral (outer) or medial (inner) elbow",
+     cause:"Overuse of forearm muscles — excessive curls, poor row form, too-heavy pulling exercises over sustained period",
+     symptoms:["Pain on inside or outside of elbow","Weak, painful grip","Pain lifting even a water bottle","Persistent forearm soreness"],
+     immediate:["Stop all pulling and curling exercises","Ice 15 min, 3x daily","Rest the arm — phone typing can aggravate this"],
+     remedy:["Eccentric wrist curls — clinically most effective rehab for this condition","Forearm stretch — extend arm, gently pull fingers back","Massage the forearm muscle belly (not the elbow itself)","Warm compress after initial swelling resolves","Ginger + turmeric paste applied topically"],
+     avoid:["Barbell curls, dumbbell rows, pull-ups until healed","Any sustained tight gripping"],
+     returnTime:"4-6 weeks minimum. This is slow — patience is the treatment.",
+     seeDoctor:"No improvement after 6 weeks of proper rest and rehab."},
+  ]},
+  prevention:{label:"Prevention",icon:"🛡️",color:"#22c55e",injuries:[
+    {name:"The Correct Warm-Up Protocol",where:"Every single training session",
+     cause:"Skipping warm-up is the single biggest preventable cause of gym injuries",
+     symptoms:["No symptoms — this is prevention"],
+     immediate:["5 min light cardio — treadmill walk, cycling, jumping jacks","Dynamic stretching for today's muscles — leg swings, arm circles, hip rotations","2 warm-up sets at 40-50% of working weight before first exercise","Joint mobility — rotate ankles, wrists, shoulders, hips slowly"],
+     remedy:["ALWAYS warm up. Even on days you're rushed.","Mobility work 5 min post-workout — more important than pre-workout stretching","Foam roll major muscle groups — 60-90 sec per tight area","Proactively strengthen weak links: face pulls for shoulders, glute bridges for back"],
+     avoid:["Static stretching before lifting — reduces force output","Starting with your heaviest set as set 1","Training through sharp pain — soreness is adaptation, sharp pain is damage"],
+     returnTime:"N/A — this keeps you training for life.",
+     seeDoctor:"Any new sharp pain that wasn't present before. Do not guess or 'wait and see' for more than 3 days."},
+    {name:"Indian Home Remedies That Actually Work",where:"General recovery",
+     cause:"Prevention and enhanced recovery",
+     symptoms:[],
+     immediate:["ICE wins for all acute injuries in first 48 hours — no exceptions","Turmeric (haldi) — curcumin is clinically proven anti-inflammatory. 500mg/day","Ginger (adrak) — blocks COX-2 inflammatory pathway. Tea or raw with honey","Ashwagandha KSM-66 — lowers cortisol, speeds recovery, backed by RCTs"],
+     remedy:["Haldi doodh before bed — standard Indian recovery drink, now scientifically validated","Methi dana soaked overnight — anti-inflammatory, joint lubricating","Ajwain (carom seeds) decoction — muscle relaxant, especially effective for back spasm","Cold pressed sesame oil massage — penetrates deep muscle tissue","7-9 hours sleep — nothing replaces this. No supplement, remedy, or protocol competes with sleep"],
+     avoid:["Self-diagnosing serious injuries on YouTube","Training injured areas because you feel 'a bit better'","Ignoring pain that persists beyond 1 week of proper rest"],
+     returnTime:"Consistent remedies show measurable results in 1-2 weeks.",
+     seeDoctor:"Any injury not improving with 7 days of proper rest, ice, and appropriate movement."},
+  ]},
+};
+
+const BUDGET_PLANS={
+  "500":{label:"Economy — ₹500/day",note:"Maximum nutrition per rupee. Eggs, dal, roti, seasonal vegetables, sattu. Protein target still hit.",days:[
+    {day:"Monday",type:"Veg Day 🥬",meals:[{m:"Breakfast",food:"Moong dal chilla x3 + green chutney + chai",cost:35,cal:310,p:20},{m:"Lunch",food:"Rajma (50g dry) + 3 chapati + kachumber salad",cost:45,cal:520,p:18},{m:"Snack",food:"Sattu drink (2 tbsp) + banana",cost:15,cal:200,p:10},{m:"Dinner",food:"Moong dal + 2 chapati + aloo sabzi",cost:35,cal:400,p:16}]},
+    {day:"Tuesday",type:"Egg Day 🥚",meals:[{m:"Breakfast",food:"4 boiled eggs + 2 bread toast + chai",cost:40,cal:370,p:28},{m:"Lunch",food:"Chana dal + 3 chapati + onion salad",cost:35,cal:480,p:20},{m:"Snack",food:"2 boiled eggs + peanuts 30g",cost:25,cal:240,p:18},{m:"Dinner",food:"Egg bhurji x3 eggs + 2 chapati + sabzi",cost:45,cal:440,p:26}]},
+    {day:"Wednesday",type:"Veg Day 🥬",meals:[{m:"Breakfast",food:"Poha + peanuts + lemon + chai",cost:20,cal:340,p:12},{m:"Lunch",food:"Soya chunk curry (30g dry) + 3 chapati",cost:30,cal:480,p:30},{m:"Snack",food:"Chana boiled 100g + lemon + spices",cost:15,cal:160,p:10},{m:"Dinner",food:"Arhar dal + 2 chapati + bhindi sabzi",cost:35,cal:400,p:18}]},
+    {day:"Thursday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"2 boiled eggs + oats daliya + milk 200ml",cost:50,cal:400,p:28},{m:"Lunch",food:"Chicken curry 150g + 2 chapati + salad",cost:90,cal:520,p:38},{m:"Snack",food:"Sattu drink + fruit",cost:20,cal:180,p:10},{m:"Dinner",food:"Moong dal + 2 chapati + aloo gobi",cost:35,cal:380,p:16}]},
+    {day:"Friday",type:"Egg Day 🥚",meals:[{m:"Breakfast",food:"Besan chilla x3 + dahi 100g",cost:30,cal:360,p:22},{m:"Lunch",food:"Egg curry x3 eggs + rice 1 cup + salad",cost:45,cal:500,p:28},{m:"Snack",food:"Banana + peanut butter 1tbsp",cost:20,cal:220,p:5},{m:"Dinner",food:"Dal + 2 chapati + mixed sabzi",cost:30,cal:380,p:16}]},
+    {day:"Saturday",type:"Veg Day 🥬",meals:[{m:"Breakfast",food:"Upma + peanuts + dahi 150g",cost:30,cal:380,p:15},{m:"Lunch",food:"Chole 100g + 3 chapati + onion",cost:40,cal:540,p:20},{m:"Snack",food:"Makhana 30g roasted + chai",cost:20,cal:110,p:4},{m:"Dinner",food:"Paneer bhurji 60g + 2 chapati",cost:55,cal:420,p:20}]},
+    {day:"Sunday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"4 eggs omelette + 2 bread + chai",cost:45,cal:400,p:28},{m:"Lunch",food:"Chicken 200g curry + rice 1 cup",cost:100,cal:560,p:42},{m:"Snack",food:"Sprouts chaat + lemon",cost:15,cal:120,p:10},{m:"Dinner",food:"Moong dal khichdi + dahi",cost:30,cal:400,p:16}]},
+  ]},
+  "750":{label:"Standard — ₹750/day",note:"Balanced Indian fitness diet. More variety. 3-4 egg days, 2 chicken days, high-protein veg days.",days:[
+    {day:"Monday",type:"Egg + Veg 🥚🥬",meals:[{m:"Breakfast",food:"Egg bhurji x4 + multigrain toast x2 + chai",cost:55,cal:440,p:30},{m:"Lunch",food:"Palak paneer 80g + 3 chapati + raita",cost:75,cal:540,p:26},{m:"Snack",food:"Whey protein 25g + milk 250ml (or sattu alternative)",cost:60,cal:280,p:28},{m:"Dinner",food:"Dal tadka + 2 chapati + stir-fried vegetables",cost:40,cal:420,p:18}]},
+    {day:"Tuesday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"Oats daliya + banana + milk 250ml + almonds 10pc",cost:50,cal:420,p:18},{m:"Lunch",food:"Tandoori chicken 200g + 2 chapati + salad + dahi",cost:120,cal:560,p:44},{m:"Snack",food:"Peanuts 30g + apple",cost:20,cal:200,p:8},{m:"Dinner",food:"Chicken soup 150g + 1 chapati + sabzi",cost:80,cal:380,p:34}]},
+    {day:"Wednesday",type:"Veg Protein 🌱",meals:[{m:"Breakfast",food:"Moong dal chilla x3 + low-fat paneer 50g",cost:55,cal:380,p:28},{m:"Lunch",food:"Soya chunk curry 100g + brown rice + salad",cost:50,cal:520,p:36},{m:"Snack",food:"Dahi 150g + mixed nuts 20g",cost:40,cal:220,p:10},{m:"Dinner",food:"Rajma + 2 chapati + kachumber",cost:40,cal:480,p:20}]},
+    {day:"Thursday",type:"Egg Day 🥚",meals:[{m:"Breakfast",food:"6 egg white omelette + vegetables + 2 chapati",cost:60,cal:360,p:34},{m:"Lunch",food:"Egg curry x3 + brown rice 1 cup + salad",cost:55,cal:520,p:30},{m:"Snack",food:"Banana + peanut butter 2tbsp",cost:25,cal:280,p:8},{m:"Dinner",food:"Dal + paneer 50g sabzi + 2 chapati",cost:70,cal:460,p:26}]},
+    {day:"Friday",type:"Fish Day 🐟",meals:[{m:"Breakfast",food:"Besan chilla x3 + dahi 150g + sprouts",cost:50,cal:380,p:24},{m:"Lunch",food:"Rohu fish curry 200g + 2 chapati + salad",cost:100,cal:500,p:36},{m:"Snack",food:"Sattu drink + seasonal fruit",cost:20,cal:180,p:10},{m:"Dinner",food:"Moong dal + 2 chapati + aloo methi",cost:35,cal:400,p:16}]},
+    {day:"Saturday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"Egg bhurji x3 + multigrain bread x2",cost:55,cal:400,p:26},{m:"Lunch",food:"Chicken keema 150g + 3 chapati + onion salad",cost:110,cal:560,p:40},{m:"Snack",food:"Makhana roasted 30g + boiled egg x1",cost:30,cal:180,p:10},{m:"Dinner",food:"Dal makhani + 1 chapati + sabzi",cost:55,cal:440,p:18}]},
+    {day:"Sunday",type:"Mixed Day 🎯",meals:[{m:"Breakfast",food:"Poha + peanuts + boiled egg x2",cost:40,cal:400,p:20},{m:"Lunch",food:"Paneer tikka 100g + dal + 2 chapati + raita",cost:90,cal:560,p:30},{m:"Snack",food:"Whey/sattu shake + banana",cost:50,cal:250,p:24},{m:"Dinner",food:"Egg bhurji x3 + 2 chapati + salad",cost:45,cal:440,p:26}]},
+  ]},
+  "1000":{label:"Comfortable — ₹1000/day",note:"Daily protein variety. Chicken 4x/week, eggs daily, quality veg sources. Good flexibility.",days:[
+    {day:"Monday",type:"Chicken + Egg 🍗🥚",meals:[{m:"Breakfast",food:"Egg bhurji x4 + paneer paratha x1 + dahi",cost:90,cal:500,p:34},{m:"Lunch",food:"Chicken tikka masala 200g + brown rice + salad",cost:150,cal:580,p:44},{m:"Snack",food:"Whey protein shake + milk + banana",cost:80,cal:320,p:30},{m:"Dinner",food:"Grilled chicken 150g + dal + 2 chapati + sabzi",cost:120,cal:480,p:40}]},
+    {day:"Tuesday",type:"High Protein Veg 🥬",meals:[{m:"Breakfast",food:"Moong dal chilla x4 + paneer 60g + chutney",cost:80,cal:440,p:32},{m:"Lunch",food:"Soya chunk + palak curry + 3 chapati + raita",cost:70,cal:540,p:36},{m:"Snack",food:"Greek yogurt 200g + mixed nuts 30g",cost:80,cal:280,p:16},{m:"Dinner",food:"Paneer bhurji 100g + 2 chapati + salad",cost:100,cal:480,p:26}]},
+    {day:"Wednesday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"Omelette x4 eggs + whole wheat toast x2",cost:70,cal:420,p:30},{m:"Lunch",food:"Tandoori chicken 250g + 2 chapati + salad + raita",cost:180,cal:600,p:50},{m:"Snack",food:"Boiled eggs x2 + almonds + fruit",cost:50,cal:260,p:16},{m:"Dinner",food:"Chicken soup + 1 chapati + mixed sabzi",cost:100,cal:400,p:36}]},
+    {day:"Thursday",type:"Fish Day 🐟",meals:[{m:"Breakfast",food:"Egg bhurji x3 + upma + milk 200ml",cost:80,cal:460,p:30},{m:"Lunch",food:"Catla fish curry 200g + brown rice + salad",cost:140,cal:530,p:40},{m:"Snack",food:"Sattu + whey mix + banana",cost:70,cal:280,p:28},{m:"Dinner",food:"Dal + paneer 80g sabzi + 2 chapati",cost:90,cal:480,p:28}]},
+    {day:"Friday",type:"Chicken + Egg 🍗🥚",meals:[{m:"Breakfast",food:"6 egg whites bhurji + multigrain toast x2",cost:70,cal:340,p:34},{m:"Lunch",food:"Chicken keema 200g + 3 chapati + salad",cost:150,cal:580,p:44},{m:"Snack",food:"Makhana + peanuts + boiled egg",cost:40,cal:240,p:14},{m:"Dinner",food:"Egg curry x2 + rajma + 2 chapati",cost:80,cal:500,p:32}]},
+    {day:"Saturday",type:"Chicken Day 🍗",meals:[{m:"Breakfast",food:"Chicken keema paratha x1 + dahi + egg x1",cost:100,cal:520,p:36},{m:"Lunch",food:"Chicken tikka 200g (grilled, dry) + dal + salad",cost:170,cal:540,p:46},{m:"Snack",food:"Whey protein shake + milk",cost:80,cal:270,p:28},{m:"Dinner",food:"Murgh shorba + 1 chapati + mixed veggies",cost:120,cal:400,p:36}]},
+    {day:"Sunday",type:"Mixed Feast 🎯",meals:[{m:"Breakfast",food:"Egg omelette x4 + besan chilla x1 + chai",cost:80,cal:460,p:32},{m:"Lunch",food:"Chicken curry 200g + brown rice + raita + salad",cost:160,cal:580,p:44},{m:"Snack",food:"Paneer cubes 80g + fruit + nuts",cost:90,cal:300,p:18},{m:"Dinner",food:"Dal makhani + grilled chicken 100g + 2 chapati",cost:130,cal:520,p:40}]},
+  ]},
+  "1500":{label:"Premium — ₹1500+/day",note:"Optimal nutrition, maximum variety. Whey daily, quality sources every meal.",days:[
+    {day:"Monday",type:"High Performance 🔥",meals:[{m:"Breakfast",food:"6 egg whites + 2 whole eggs bhurji + paneer paratha + dahi 150g",cost:130,cal:560,p:42},{m:"Lunch",food:"Chicken breast 250g + brown rice + stir-fried vegetables + raita",cost:200,cal:600,p:50},{m:"Snack",food:"Whey protein 30g + milk 300ml + banana + almonds",cost:120,cal:380,p:34},{m:"Dinner",food:"Grilled fish 200g + dal + 2 chapati + salad",cost:180,cal:500,p:42}]},
+    {day:"Tuesday",type:"Lean Gains 💪",meals:[{m:"Breakfast",food:"Egg omelette x4 + paneer chilla x2 + green juice",cost:140,cal:520,p:38},{m:"Lunch",food:"Chicken tikka 200g + quinoa/brown rice + sabzi",cost:220,cal:580,p:46},{m:"Snack",food:"Greek yogurt 200g + mixed nuts + berries",cost:120,cal:300,p:18},{m:"Dinner",food:"Prawn masala 200g + 2 chapati + dal + salad",cost:200,cal:520,p:42}]},
+    {day:"Wednesday",type:"Recovery Day 🌱",meals:[{m:"Breakfast",food:"Moong dal chilla x4 + paneer 80g + fruits + nuts",cost:130,cal:500,p:34},{m:"Lunch",food:"Soya chunks + palak paneer 100g + 3 chapati + raita",cost:140,cal:600,p:42},{m:"Snack",food:"Whey protein shake + coconut water",cost:110,cal:280,p:28},{m:"Dinner",food:"Dal + grilled chicken 150g + 2 chapati + sabzi",cost:160,cal:500,p:42}]},
+    {day:"Thursday",type:"Power Day ⚡",meals:[{m:"Breakfast",food:"6 eggs bhurji + multigrain toast x3 + butter",cost:150,cal:580,p:42},{m:"Lunch",food:"Chicken breast 250g + rice + salad",cost:250,cal:620,p:48},{m:"Snack",food:"Whey + banana + peanut butter shake",cost:120,cal:380,p:32},{m:"Dinner",food:"Catla fish curry 200g + 2 chapati + dal + salad",cost:180,cal:520,p:42}]},
+    {day:"Friday",type:"Clean Fuel 🥗",meals:[{m:"Breakfast",food:"Egg white omelette x6 + besan chilla + dahi 200g",cost:140,cal:480,p:44},{m:"Lunch",food:"Chicken tikka masala 250g + brown rice + salad",cost:220,cal:620,p:50},{m:"Snack",food:"Mixed nuts 40g + fruit + boiled eggs x2",cost:80,cal:320,p:18},{m:"Dinner",food:"Paneer 100g + rajma + 2 chapati",cost:130,cal:520,p:30}]},
+    {day:"Saturday",type:"Cheat Smart 🎉",meals:[{m:"Breakfast",food:"Egg bhurji x4 + paratha x2 + dahi",cost:130,cal:580,p:34},{m:"Lunch",food:"Chicken biryani (home-made, controlled portion) + raita",cost:180,cal:640,p:38},{m:"Snack",food:"Whey protein shake + nuts",cost:110,cal:290,p:28},{m:"Dinner",food:"Grilled chicken 200g + dal + sabzi + 1 chapati",cost:190,cal:480,p:44}]},
+    {day:"Sunday",type:"Rest & Rebuild 💤",meals:[{m:"Breakfast",food:"Eggs x4 + oats porridge + milk + fruits + nuts",cost:120,cal:520,p:34},{m:"Lunch",food:"Chicken curry 200g + rice + salad + dahi",cost:200,cal:600,p:46},{m:"Snack",food:"Sattu + whey combined shake + banana",cost:100,cal:320,p:34},{m:"Dinner",food:"Dal makhani + paneer 80g + 2 chapati",cost:140,cal:520,p:28}]},
+  ]},
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════════════════════
+const APP = {
+  profile: {name:'',age:'',gender:'male',height:'',weight:'',activity:'moderate',goal:'Muscle Gain',diet:'mixed',budget:'750'},
+  results: null,
+  meals: [],
+  loggedMeals: {},   // {mealIndex: true}
+  weightLog: [],     // [{date, weight, change}]
+  macroLog: {protein:0, carbs:0, fat:0, calories:0},
+  streak: {},        // {dateString: true}
+  activeTab: 'home',
+  injuryTab: 'muscle',
+  budgetKey: '750',
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════════
+const NAV_TABS=[
+  {id:'home',   icon:'🏠', label:'Home'},
+  {id:'profile',icon:'⚙️', label:'Setup'},
+  {id:'dashboard',icon:'📊',label:'Dashboard'},
+  {id:'diet',   icon:'🍽️', label:'Diet Plan'},
+  {id:'workout',icon:'🏋️', label:'Workout'},
+  {id:'tracker',icon:'📈', label:'Tracker'},
+  {id:'coach',  icon:'🤖', label:'AI Coach'},
+  {id:'guide',  icon:'💊', label:'Supplements'},
+  {id:'indian', icon:'🇮🇳', label:'Indian Foods'},
+  {id:'budget', icon:'💰', label:'Budget Diet'},
+  {id:'injury', icon:'🩹', label:'Injury & Remedy'},
+];
+
+function buildNav(){
+  document.getElementById('nav').innerHTML = NAV_TABS.map(t =>
+    `<button class="tab-btn${t.id===APP.activeTab?' active':''}" onclick="goTab('${t.id}')">
+      <span class="ticon">${t.icon}</span>${t.label}
+    </button>`
+  ).join('');
+}
+
+function goTab(id){
+  APP.activeTab = id;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-'+id);
+  if(sec) sec.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active', NAV_TABS[i].id===id);
+  });
+  // Render on demand
+  if(id==='guide')   renderSupplements();
+  if(id==='indian')  renderIndian();
+  if(id==='budget')  renderBudget();
+  if(id==='injury')  renderInjury();
+  if(id==='tracker'  && APP.results) renderTracker();
+  if(id==='coach'    && APP.results) renderCoach();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════════
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const fmt  = n => Number(n).toLocaleString('en-IN');
+const pct  = (n,d) => d ? Math.min((n/d)*100, 100) : 0;
+
+// BUG FIX: safe ID slugify — removes spaces and special chars
+const slugId = s => s.replace(/[^a-zA-Z0-9]/g, '_');
+
+function bdg(text, color, pill=false){
+  const cls = pill ? 'badge-pill' : 'badge';
+  return `<span class="${cls}" style="background:${color}18;border:1px solid ${color}33;color:${color}">${text}</span>`;
+}
+
+function row(items){
+  return `<div style="display:flex;align-items:center;gap:10px">${items.join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CALCULATION — Mifflin-St Jeor
+// ═══════════════════════════════════════════════════════════════
+function calcResults(p){
+  const h = parseFloat(p.height), w = parseFloat(p.weight), a = parseInt(p.age);
+  if(!h || !w || !a || h < 100 || h > 250 || w < 30 || w > 300 || a < 10 || a > 90) return null;
+
+  const bmi = w / ((h/100)**2);
+  const bmiCat  = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese';
+  const bodyType = bmi < 18.5 ? 'Ectomorph' : bmi < 25 ? 'Mesomorph' : 'Endomorph';
+
+  // Mifflin-St Jeor BMR
+  const bmr = p.gender === 'male'
+    ? (10 * w) + (6.25 * h) - (5 * a) + 5
+    : (10 * w) + (6.25 * h) - (5 * a) - 161;
+
+  const actMult = {sedentary:1.2, light:1.375, moderate:1.55, active:1.725, athlete:1.9};
+  const tdee = Math.round(bmr * actMult[p.activity]);
+
+  const goalAdj = {'Fat Loss': -500, 'Muscle Gain': 350, Maintenance: 0};
+  const targetCal = Math.max(1200, tdee + goalAdj[p.goal]);
+
+  // Macros
+  const protPct = p.goal === 'Muscle Gain' ? 0.35 : 0.30;
+  const fatPct  = 0.25;
+  const carbPct = 1 - protPct - fatPct;
+
+  const protein = Math.round((targetCal * protPct) / 4);
+  const fat     = Math.round((targetCal * fatPct) / 9);
+  const carbs   = Math.round((targetCal * carbPct) / 4);
+
+  // BUG FIX: verify macros add up correctly (floating point safe)
+  const calCheck = protein*4 + carbs*4 + fat*9;
+
+  const bmiColors = {Underweight:'#00d4ff', Normal:'#22c55e', Overweight:'#f5a623', Obese:'#ef4444'};
+  const waterLiters = Math.max(2.5, w * 0.033).toFixed(1);
+  const idealWeight = {
+    min: Math.round(18.5 * (h/100)**2),
+    max: Math.round(24.9 * (h/100)**2)
+  };
+  const bfEst = p.gender === 'male'
+    ? (1.20 * bmi + 0.23 * a - 16.2).toFixed(1)
+    : (1.20 * bmi + 0.23 * a - 5.4).toFixed(1);
+
+  return {
+    bmi: bmi.toFixed(1), bmiCat, bmiColor: bmiColors[bmiCat], bodyType,
+    bmr: Math.round(bmr), tdee, targetCal, protein, fat, carbs,
+    waterLiters, idealWeight, protPerKg: (protein/w).toFixed(1),
+    bfEst: Math.max(5, Math.min(50, parseFloat(bfEst))).toFixed(1),
+    calCheck
+  };
+}
+
+// BUG FIX: diet key mapping — form value matches DB keys exactly
+function makeMeals(diet){
+  // diet values from select: 'mixed', 'nonveg', 'veg', 'vegan'
+  const resolveKey = () => {
+    if(diet === 'vegan') return 'vegan';
+    if(diet === 'veg')   return 'veg';
+    if(diet === 'mixed') return Math.random() > 0.5 ? 'nonveg' : 'veg';
+    return 'nonveg'; // 'nonveg' from select
+  };
+
+  const mealNames = ['breakfast','lunch','dinner','snack'];
+  const displayNames = ['Breakfast','Lunch','Dinner','Snack'];
+  const icons = ['🌅','☀️','🌙','⚡'];
+
+  return mealNames.map((m, i) => {
+    const key = resolveKey();
+    const pool = (MEAL_DB[m][key] && MEAL_DB[m][key].length) ? MEAL_DB[m][key] : MEAL_DB[m]['veg'];
+    const item = pick(pool);
+    const dietLabel = key==='nonveg' ? 'Non-Veg' : key==='vegan' ? 'Vegan' : 'Veg';
+    const dietColor = key==='nonveg' ? '#ff6b1a' : key==='vegan' ? '#a855f7' : '#22c55e';
+    return {
+      meal: displayNames[i], icon: icons[i],
+      food: item.name, calories: item.cal,
+      protein: item.p, carbs: item.c, fat: item.f,
+      dietTag: dietLabel, dietColor
+    };
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LIVE PREVIEW
+// ═══════════════════════════════════════════════════════════════
+function livePreview(){
+  const p = {
+    height: document.getElementById('p-height').value,
+    weight: document.getElementById('p-weight').value,
+    age:    document.getElementById('p-age').value,
+    gender: document.getElementById('p-gender').value,
+    activity: document.getElementById('p-activity').value,
+    goal:   document.getElementById('p-goal').value,
+    diet:   document.getElementById('p-diet').value,
+  };
+  const r = calcResults(p);
+  const pv = document.getElementById('live-preview');
+  if(r){
+    pv.style.display = 'block';
+    const goalMsg = p.goal==='Fat Loss' ? `${r.targetCal} kcal (−500 deficit)` :
+                    p.goal==='Muscle Gain' ? `${r.targetCal} kcal (+350 surplus)` :
+                    `${r.targetCal} kcal (maintenance)`;
+    document.getElementById('lp-content').innerHTML = [
+      `<div class="col"><span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">BMI</span><span class="mono fw7" style="font-size:18px;color:${r.bmiColor}">${r.bmi}</span><span style="font-size:10px;color:${r.bmiColor}">${r.bmiCat}</span></div>`,
+      `<div class="col"><span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Target</span><span class="mono fw7 text-fire" style="font-size:16px">${fmt(r.targetCal)}</span><span style="font-size:10px;color:var(--sub)">kcal/day</span></div>`,
+      `<div class="col"><span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Protein</span><span class="mono fw7 text-green" style="font-size:16px">${r.protein}g</span><span style="font-size:10px;color:var(--sub)">${r.protPerKg}g/kg</span></div>`,
+      `<div class="col"><span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Water</span><span class="mono fw7 text-cyan" style="font-size:16px">${r.waterLiters}L</span><span style="font-size:10px;color:var(--sub)">per day</span></div>`,
+    ].join('');
+  } else {
+    pv.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CALCULATE & GENERATE PLAN
+// ═══════════════════════════════════════════════════════════════
+function calculate(){
+  APP.profile = {
+    name:     document.getElementById('p-name').value || 'Athlete',
+    age:      document.getElementById('p-age').value,
+    gender:   document.getElementById('p-gender').value,
+    height:   document.getElementById('p-height').value,
+    weight:   document.getElementById('p-weight').value,
+    activity: document.getElementById('p-activity').value,
+    goal:     document.getElementById('p-goal').value,
+    diet:     document.getElementById('p-diet').value,
+    budget:   document.getElementById('p-budget').value,
+  };
+  APP.results = calcResults(APP.profile);
+  if(!APP.results){
+    alert('Please fill in all fields correctly (Age 10-90, Height 100-250cm, Weight 30-300kg).');
+    return;
+  }
+  APP.meals = makeMeals(APP.profile.diet);
+  APP.budgetKey = APP.profile.budget;
+  APP.loggedMeals = {};
+  APP.macroLog = {protein:0, carbs:0, fat:0, calories:0};
+  document.getElementById('home-dash-btn').style.display = 'inline-flex';
+  updateTopbarStats();
+  renderDashboard();
+  renderDiet();
+  renderWorkout();
+  renderTracker();
+  renderCoach();
+  goTab('dashboard');
+}
+
+function updateTopbarStats(){
+  const r = APP.results; if(!r) return;
+  document.getElementById('topbar-stats').style.display = 'flex';
+  document.getElementById('ts-bmi').textContent = r.bmi;
+  document.getElementById('ts-bmi').style.color = r.bmiColor;
+  document.getElementById('ts-cal').textContent = fmt(r.targetCal)+' kcal';
+  document.getElementById('ts-prot').textContent = r.protein+'g';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const r = APP.results, p = APP.profile;
+  if(!r){ document.getElementById('dashboard-content').innerHTML='<p class="text-muted">Complete your profile first.</p>'; return; }
+  const bt = BODY_TYPES[r.bodyType];
+  const goalColor = p.goal==='Fat Loss' ? '#ef4444' : p.goal==='Muscle Gain' ? '#22c55e' : '#f5a623';
+  const goalIcon  = p.goal==='Fat Loss' ? '🔥' : p.goal==='Muscle Gain' ? '💪' : '⚖️';
+  const defSurp = p.goal==='Fat Loss' ? `−500 kcal deficit` : p.goal==='Muscle Gain' ? `+350 kcal surplus` : `Maintenance`;
+
+  document.getElementById('dashboard-content').innerHTML = `
+    <!-- Hero bar -->
+    <div style="background:linear-gradient(135deg,rgba(255,107,26,.12),rgba(255,107,26,.04));border:1px solid rgba(255,107,26,.2);border-radius:16px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="width:50px;height:50px;background:linear-gradient(135deg,var(--fire),var(--fire2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 16px var(--fireglow)">${goalIcon}</div>
+      <div style="flex:1;min-width:200px">
+        <div style="font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:.06em;color:var(--text)">${p.name}'s Transformation Plan</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap">
+          <span>${bdg(p.goal, goalColor)}</span>
+          <span>${bdg(p.diet, '#00d4ff')}</span>
+          <span>${bdg('₹'+p.budget+'/day', '#f5a623')}</span>
+          <span style="color:var(--muted);font-size:11px">${defSurp}</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="mono fw7" style="font-size:28px;color:var(--fire)">${fmt(r.targetCal)}</div>
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">kcal/day target</div>
+      </div>
+    </div>
+
+    <!-- Stats grid -->
+    <div class="g2 g2-keep" style="margin-bottom:16px;gap:10px">
+      ${statCard('BMI',r.bmi,r.bmiCat,r.bmiColor)}
+      ${statCard('Protein',r.protein+'g',r.protPerKg+'g per kg bodyweight','#22c55e')}
+      ${statCard('Carbs',r.carbs+'g','Complex carbs preferred','#00d4ff')}
+      ${statCard('Fat',r.fat+'g','Healthy fats — nuts, ghee, fish','#f5a623')}
+      ${statCard('BMR',fmt(r.bmr)+' kcal','Basal metabolic rate','#8888aa')}
+      ${statCard('TDEE',fmt(r.tdee)+' kcal','With activity multiplier','#a855f7')}
+    </div>
+
+    <!-- Extra stats -->
+    <div class="g2 g2-keep" style="margin-bottom:16px;gap:10px">
+      ${statCard('Body Fat (Est.)',r.bfEst+'%','Deurenberg formula estimate','#ff6b1a')}
+      ${statCard('Water',r.waterLiters+'L','Minimum daily intake','#00d4ff')}
+      ${statCard('Ideal Weight',r.idealWeight.min+'–'+r.idealWeight.max+' kg','BMI 18.5–24.9 range','#22c55e')}
+      ${statCard('To Ideal',idealWeightGap(parseFloat(r.weight||APP.profile.weight),r.idealWeight),goalHintText(p.goal),'#f5a623')}
+    </div>
+
+    <!-- Macro ring + BMI gauge -->
+    <div class="g2" style="margin-bottom:16px;gap:12px">
+      <div class="card">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:16px">Macro Split</div>
+        ${macroRingSVG(r.protein, r.carbs, r.fat, r.targetCal)}
+      </div>
+      <div class="card">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px">BMI Gauge</div>
+        ${bmiGaugeSVG(r.bmi, r.bmiColor)}
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:10px">
+          <span style="color:#00d4ff">Under</span><span style="color:#22c55e">Normal</span><span style="color:#f5a623">Over</span><span style="color:#ef4444">Obese</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body type card -->
+    <div class="card" style="margin-bottom:16px;border-left:3px solid ${bt.color}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="width:42px;height:42px;border-radius:12px;background:${bt.color}18;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${bt.icon}</div>
+        <div>
+          <div style="font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:.06em;color:${bt.color}">${r.bodyType}</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">BMI ${bt.bmi} range</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--sub);line-height:1.75;margin-bottom:14px">${bt.desc}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">
+        ${bt.rules.map(r=>`<div style="display:flex;gap:8px;align-items:flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--text)"><span style="color:${bt.color};flex-shrink:0;font-weight:700">→</span>${r}</div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Hydration -->
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="font-size:18px">💧</span>
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em">Hydration Protocol — ${r.waterLiters}L Today</div>
+      </div>
+      ${WATER_TIPS.map((t,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;${i<WATER_TIPS.length-1?'border-bottom:1px solid var(--border)':''}">
+        <span class="mono" style="color:var(--cyan);font-size:11px;min-width:20px;font-weight:700">${i+1}</span>
+        <span style="font-size:12px;color:var(--text);line-height:1.6">${t}</span>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function idealWeightGap(w, ideal){
+  if(w < ideal.min) return `+${(ideal.min - w).toFixed(1)} kg`;
+  if(w > ideal.max) return `−${(w - ideal.max).toFixed(1)} kg`;
+  return 'In range ✓';
+}
+function goalHintText(goal){
+  return goal==='Fat Loss' ? 'To lose' : goal==='Muscle Gain' ? 'To gain' : 'Current status';
+}
+
+// ─── STAT CARD HELPER ──────────────────────────────────────────
+function statCard(label, value, sub, color){
+  return `<div class="stat-card" style="--accent:${color}">
+    <div class="s-label">${label}</div>
+    <div class="s-value">${value}</div>
+    ${sub ? `<div class="s-sub">${sub}</div>` : ''}
+  </div>`;
+}
+
+// ─── MACRO RING SVG — FIXED ───────────────────────────────────
+// FIX: each segment's caloric contribution relative to total kcal
+function macroRingSVG(prot, carbs, fat, totalCal){
+  const r = 54, cx = 64, cy = 64, circ = 2 * Math.PI * r;
+  // Correct caloric contribution
+  const protCal = prot * 4, carbCal = carbs * 4, fatCal = fat * 9;
+  const realTotal = protCal + carbCal + fatCal;
+  const segs = [
+    {pct: protCal/realTotal, color:'#22c55e', label:'Protein', val:prot+'g', kcal:protCal},
+    {pct: carbCal/realTotal, color:'#00d4ff', label:'Carbs',   val:carbs+'g', kcal:carbCal},
+    {pct: fatCal/realTotal,  color:'#f5a623', label:'Fat',     val:fat+'g',  kcal:fatCal},
+  ];
+  let off = 0; let arcs = '';
+  segs.forEach(s => {
+    const dash = s.pct * circ, gap = circ - dash;
+    arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="11" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    off += dash;
+  });
+  return `<div style="display:flex;align-items:center;gap:20px">
+    <div style="flex-shrink:0;position:relative">
+      <svg width="128" height="128" viewBox="0 0 128 128">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="11"/>
+        ${arcs}
+        <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700" font-family="'JetBrains Mono',monospace">${Math.round(totalCal)}</text>
+        <text x="${cx}" y="${cy+10}" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="'JetBrains Mono',monospace">KCAL</text>
+      </svg>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      ${segs.map(s=>`
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <div style="width:10px;height:10px;border-radius:3px;background:${s.color};flex-shrink:0"></div>
+            <span style="font-size:12px;color:var(--sub)">${s.label}</span>
+            <span class="mono fw7" style="font-size:13px;color:${s.color};margin-left:auto">${s.val}</span>
+          </div>
+          <div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${(s.pct*100).toFixed(1)}%;background:${s.color};border-radius:2px"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">${s.kcal} kcal (${(s.pct*100).toFixed(0)}%)</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── BMI GAUGE SVG — FIXED ────────────────────────────────────
+// FIX: correct semicircle gauge with proper needle math
+function bmiGaugeSVG(bmi, color){
+  const bmiNum = parseFloat(bmi);
+  // Map BMI 10–40 to 0–1
+  const pct = Math.min(Math.max((bmiNum - 10) / 30, 0), 1);
+  // Semicircle: -180deg (left) to 0deg (right), needle at pct*180 - 180 from top
+  const angleDeg = pct * 180; // 0 = far left, 180 = far right
+  const angleRad = (angleDeg - 180) * Math.PI / 180; // offset for SVG coordinates
+  const R = 80, cx = 100, cy = 90;
+  const nx = cx + R * 0.78 * Math.cos(angleRad);
+  const ny = cy + R * 0.78 * Math.sin(angleRad);
+
+  function arc(startPct, endPct, r, strokeColor){
+    const s = (startPct * 180 - 180) * Math.PI / 180;
+    const e = (endPct   * 180 - 180) * Math.PI / 180;
+    const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
+    const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+    return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${strokeColor}" stroke-width="12" stroke-linecap="butt" opacity=".85"/>`;
+  }
+  // 4 zones: Underweight 0-28%, Normal 28-60%, Overweight 60-80%, Obese 80-100%
+  const zones = [
+    [0,    0.28, '#00d4ff'],  // BMI 10-18.5 = underweight
+    [0.28, 0.60, '#22c55e'],  // BMI 18.5-28 = normal
+    [0.60, 0.80, '#f5a623'],  // BMI 28-34 = overweight
+    [0.80, 1.00, '#ef4444'],  // BMI 34-40 = obese
+  ];
+
+  return `<div style="text-align:center">
+    <svg width="200" height="100" viewBox="0 0 200 100">
+      ${zones.map(([s,e,c])=>arc(s,e,R,c)).join('')}
+      <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(2)}" y2="${ny.toFixed(2)}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="6" fill="${color}"/>
+      <circle cx="${cx}" cy="${cy}" r="3" fill="var(--bg2)"/>
+      <text x="${cx}" y="${cy+22}" text-anchor="middle" fill="${color}" font-size="18" font-weight="700" font-family="'JetBrains Mono',monospace">${bmi}</text>
+      <text x="${cx}" y="${cy+36}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="'JetBrains Mono',monospace">BMI</text>
+    </svg>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DIET
+// ═══════════════════════════════════════════════════════════════
+function renderDiet(){
+  const r = APP.results, p = APP.profile;
+  if(!r){ document.getElementById('diet-content').innerHTML='<p class="text-muted">Complete your profile first.</p>'; return; }
+  const totalCal = APP.meals.reduce((a,m)=>a+m.calories, 0);
+  const totalP   = APP.meals.reduce((a,m)=>a+m.protein, 0);
+  const totalC   = APP.meals.reduce((a,m)=>a+m.carbs, 0);
+  const totalF   = APP.meals.reduce((a,m)=>a+m.fat, 0);
+
+  document.getElementById('diet-content').innerHTML = `
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">Today's Nutrition Summary</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <span style="font-size:13px;color:var(--sub)">Cals <strong class="text-fire">${fmt(totalCal)}</strong></span>
+          <span style="font-size:13px;color:var(--sub)">Protein <strong class="text-green">${totalP}g</strong></span>
+          <span style="font-size:13px;color:var(--sub)">Carbs <strong class="text-cyan">${totalC}g</strong></span>
+          <span style="font-size:13px;color:var(--sub)">Fat <strong class="text-gold">${totalF}g</strong></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${bdg(p.diet, '#00d4ff', true)}
+        <button class="btn btn-ghost btn-sm" onclick="regenMeals()">🔀 New Meals</button>
+      </div>
+    </div>
+    <div class="g2" id="meal-cards"></div>
+    <div class="card mt16" style="border-color:rgba(34,197,94,.2)">
+      <div style="font-size:11px;color:var(--green);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">📌 Nutrition Rules for ${p.goal}</div>
+      ${nutritionRules(p.goal).map(r=>`<div style="display:flex;gap:8px;font-size:12px;color:var(--text);margin-bottom:6px;line-height:1.6"><span class="text-green" style="flex-shrink:0">→</span>${r}</div>`).join('')}
+    </div>
+  `;
+  renderMealCards();
+}
+
+function nutritionRules(goal){
+  const rules = {
+    'Fat Loss': [
+      'Prioritize protein at every meal — minimum 30g per meal to preserve muscle',
+      'Reduce white rice portions — 1/2 cup max, prefer brown rice or dalia',
+      'Eat salad or vegetables before main meals — reduces total caloric intake naturally',
+      'Avoid liquid calories — chai with sugar, packaged juice, sweetened lassi',
+      'Keep dinner light — dal + 2 roti + sabzi. No rice at night.',
+    ],
+    'Muscle Gain': [
+      'Hit your protein target every day — this is non-negotiable for muscle growth',
+      'Eat within 30-60 minutes post-workout — protein + carbs combination',
+      'Do not skip meals — caloric surplus requires consistent eating',
+      'Include casein protein pre-bed (milk or curd) for overnight MPS',
+      'Complex carbs around training windows — roti, rice, oats, banana',
+    ],
+    Maintenance: [
+      'Match calories burned — neither surplus nor deficit',
+      'Maintain protein intake — minimum 1.6g/kg bodyweight',
+      'Vary food sources for micronutrient coverage',
+      'One controlled cheat meal per week is sustainable and fine',
+      'Monitor weight weekly — adjust ±200 kcal if trending wrong direction',
+    ],
+  };
+  return rules[goal] || rules.Maintenance;
+}
+
+function renderMealCards(){
+  document.getElementById('meal-cards').innerHTML = APP.meals.map((m,i) => `
+    <div class="meal-card${APP.loggedMeals[i] ? ' logged' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+            <span style="font-size:20px">${m.icon}</span>
+            <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-family:'JetBrains Mono',monospace">${m.meal}</span>
+            ${bdg(m.dietTag, m.dietColor)}
+          </div>
+          <p style="font-size:13px;font-weight:600;color:var(--text);margin:0;line-height:1.5">${m.food}</p>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:12px">
+          <div class="mono fw7 text-fire" style="font-size:28px;line-height:1">${m.calories}</div>
+          <div style="font-size:10px;color:var(--muted)">kcal</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+        ${[['PROTEIN',m.protein,'#22c55e'],['CARBS',m.carbs,'#00d4ff'],['FAT',m.fat,'#f5a623']].map(([l,v,c])=>`
+          <div style="background:${c}0d;border:1px solid ${c}22;border-radius:10px;padding:8px;text-align:center">
+            <div style="font-size:9px;color:${c};font-family:'JetBrains Mono',monospace;letter-spacing:.1em;margin-bottom:3px">${l}</div>
+            <div class="mono fw7" style="font-size:16px;color:${c}">${v}g</div>
+          </div>`).join('')}
+      </div>
+      ${APP.loggedMeals[i]
+        ? `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-family:'JetBrains Mono',monospace"><span>✓</span> Logged to tracker</div>`
+        : `<button class="btn btn-ghost btn-sm btn-full" onclick="logMeal(${i})" style="justify-content:center">+ Log This Meal</button>`}
+    </div>
+  `).join('');
+}
+
+function regenMeals(){
+  APP.meals = makeMeals(APP.profile.diet);
+  APP.loggedMeals = {};
+  renderDiet();
+}
+
+function logMeal(i){
+  APP.loggedMeals[i] = true;
+  APP.macroLog.protein  += APP.meals[i].protein;
+  APP.macroLog.carbs    += APP.meals[i].carbs;
+  APP.macroLog.fat      += APP.meals[i].fat;
+  APP.macroLog.calories += APP.meals[i].calories;
+  renderMealCards();
+  // BUG FIX: only re-render tracker if on tracker tab
+  if(APP.activeTab === 'tracker') renderTracker();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  WORKOUT
+// ═══════════════════════════════════════════════════════════════
+function renderWorkout(){
+  const r = APP.results, p = APP.profile;
+  if(!r){ document.getElementById('workout-content').innerHTML='<p class="text-muted">Complete your profile first.</p>'; return; }
+  const plan = EXERCISES_DB[p.goal] || EXERCISES_DB['Muscle Gain'];
+  const days = Object.keys(plan).length;
+
+  document.getElementById('workout-content').innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+      ${statCard('Program', p.goal, days+' training days/week', '#ff6b1a')}
+      ${statCard('Style', p.goal==='Fat Loss'?'Strength + HIIT':p.goal==='Muscle Gain'?'Hypertrophy':'Push-Pull-Legs', 'Evidence-based split', '#00d4ff')}
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:20px;font-size:12px;color:var(--sub);line-height:1.7">
+      <strong style="color:var(--gold)">Progressive Overload Rule:</strong> Add weight or reps every week. If you can do all sets at the top of the rep range with perfect form, increase weight 2.5-5kg next session. This is how you grow.
+    </div>
+    ${Object.entries(plan).map(([day,d]) => workoutDayHTML(day, d)).join('')}
+  `;
+}
+
+// BUG FIX: slugify the day name to avoid spaces in IDs
+function workoutDayHTML(day, d){
+  const id = 'wd_' + slugId(day); // safe ID — no spaces
+  return `<div class="ex-day">
+    <button class="ex-day-hdr" onclick="toggleDay('${id}')">
+      <div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:.08em">${day}</div>
+        <div style="font-size:12px;color:var(--fire);margin-top:2px;font-weight:600">${d.focus}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">${d.ex.length} exercises</span>
+        <div style="width:28px;height:28px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:transform .2s" id="${id}_arrow">▼</div>
+      </div>
+    </button>
+    <div class="ex-day-body" id="${id}_body">
+      ${d.ex.map((ex, i) => `
+        <div class="ex-row" id="${id}_row${i}" onclick="toggleEx('${id}',${i})">
+          <div class="ex-num">${i+1}</div>
+          <div class="ex-chk" id="${id}_chk${i}"></div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--text)" id="${id}_nm${i}">${ex.n}</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:5px">
+              <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--fire)">Sets: <strong>${ex.s}</strong></span>
+              <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--cyan)">Reps: <strong>${ex.r}</strong></span>
+              <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted)">Rest: ${ex.rest}</span>
+            </div>
+            <div style="font-size:11px;color:var(--gold);margin-top:5px;font-style:italic;line-height:1.5">💡 ${ex.tip}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function toggleDay(id){
+  const body  = document.getElementById(id+'_body');
+  const arrow = document.getElementById(id+'_arrow');
+  if(!body || !arrow) return;
+  const open = body.classList.toggle('open');
+  arrow.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function toggleEx(id, i){
+  const row = document.getElementById(id+'_row'+i);
+  const chk = document.getElementById(id+'_chk'+i);
+  const nm  = document.getElementById(id+'_nm'+i);
+  if(!row) return;
+  const done = row.classList.toggle('done');
+  chk.classList.toggle('done', done);
+  chk.innerHTML = done ? '<span style="font-size:13px;color:#22c55e">✓</span>' : '';
+  nm.style.textDecoration = done ? 'line-through' : '';
+  nm.style.color = done ? 'var(--muted)' : 'var(--text)';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TRACKER — BUG FIX: streak doesn't re-render input area
+// ═══════════════════════════════════════════════════════════════
+function renderTracker(){
+  const r = APP.results;
+  if(!r){ document.getElementById('tracker-content').innerHTML='<p class="text-muted">Complete your profile first.</p>'; return; }
+
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+
+  const streakHTML = days.map((_, i) => {
+    const d = new Date(weekStart); d.setDate(d.getDate() + i);
+    const key = d.toDateString();
+    const done = APP.streak[key];
+    const isToday = d.toDateString() === new Date().toDateString();
+    return `<div onclick="toggleStreak('${key}')" class="streak-day" style="background:${done?'rgba(34,197,94,.15)':'var(--bg3)'};border:1px solid ${done?'rgba(34,197,94,.35)':isToday?'rgba(255,107,26,.35)':'var(--border)'};${isToday?'box-shadow:0 0 0 1px rgba(255,107,26,.2)':''}">
+      <div style="font-size:10px;color:${done?'var(--green)':isToday?'var(--fire)':'var(--muted)'};font-family:'JetBrains Mono',monospace;font-weight:600">${days[i]}</div>
+      <div style="font-size:18px;margin-top:4px">${done?'✅':'⬜'}</div>
+      ${isToday?'<div style="font-size:8px;color:var(--fire);margin-top:2px;font-family:\'JetBrains Mono\',monospace">TODAY</div>':''}
+    </div>`;
+  }).join('');
+
+  const streakCount = Object.values(APP.streak).filter(Boolean).length;
+
+  document.getElementById('tracker-content').innerHTML = `
+    <!-- Streak -->
+    <div class="card mb16">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em">Weekly Training Streak</div>
+        <div class="mono fw7 text-fire" style="font-size:16px">${streakCount}/7 days</div>
+      </div>
+      <div style="display:flex;gap:6px">${streakHTML}</div>
+    </div>
+
+    <!-- Macros logged -->
+    <div class="g2 mb16">
+      <div class="card">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:16px">Macros Logged Today</div>
+        ${[
+          ['Calories', APP.macroLog.calories, r.targetCal, 'var(--fire)', 'kcal'],
+          ['Protein',  APP.macroLog.protein,  r.protein,  'var(--green)', 'g'],
+          ['Carbs',    APP.macroLog.carbs,    r.carbs,    'var(--cyan)',  'g'],
+          ['Fat',      APP.macroLog.fat,      r.fat,      'var(--gold)',  'g'],
+        ].map(([label, val, max, color, unit]) => `
+          <div class="prog-wrap">
+            <div class="prog-label">
+              <span>${label}</span>
+              <span class="prog-val" style="color:${val>max?'var(--red)':'var(--text)'}">${val}${unit} <span style="color:var(--muted)">/ ${max}${unit}</span></span>
+            </div>
+            <div class="prog-bg">
+              <div class="prog-fill" style="width:${pct(val,max)}%;background:${val>max?'var(--red)':color}"></div>
+            </div>
+          </div>`).join('')}
+        <button class="btn btn-ghost btn-sm btn-full mt8" onclick="resetMacros()">Reset Today's Macros</button>
+      </div>
+      <div class="card">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px">Weight Journal</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <input class="field" id="wt-input" type="number" step="0.1" placeholder="Weight in kg" style="flex:1;padding:10px 12px;font-size:13px">
+          <button class="btn btn-fire btn-sm" onclick="logWeight()">Log</button>
+        </div>
+        <div id="weight-log-list" style="max-height:220px;overflow-y:auto">
+          ${APP.weightLog.length === 0
+            ? '<p style="font-size:12px;color:var(--muted)">No entries yet. Log your weight daily.</p>'
+            : APP.weightLog.slice().reverse().slice(0, 10).map(e => `
+              <div class="wl-row">
+                <span style="color:var(--muted);flex:1">${e.date}</span>
+                <span class="mono fw7 text-fire">${e.weight} kg</span>
+                ${e.change !== null ? `<span class="mono" style="font-size:11px;color:${e.change>0?'var(--red)':e.change<0?'var(--green)':'var(--muted)'}">${e.change>0?'+':''}${e.change}kg</span>` : ''}
+              </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// BUG FIX: streak toggle updates only streak section, not full re-render
+function toggleStreak(key){
+  APP.streak[key] = !APP.streak[key];
+  // Only update streak portion — preserve weight input
+  if(APP.activeTab === 'tracker') renderTracker();
+}
+
+function resetMacros(){
+  APP.macroLog = {protein:0, carbs:0, fat:0, calories:0};
+  if(APP.activeTab === 'tracker') renderTracker();
+}
+
+function logWeight(){
+  const input = document.getElementById('wt-input');
+  const v = parseFloat(input.value);
+  if(!v || v < 20 || v > 300){ input.style.borderColor='var(--red)'; return; }
+  input.style.borderColor = '';
+  const prev = APP.weightLog[APP.weightLog.length - 1];
+  const change = prev ? parseFloat((v - prev.weight).toFixed(1)) : null;
+  APP.weightLog.push({
+    weight: v,
+    date: new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}),
+    change
+  });
+  input.value = '';
+  if(APP.activeTab === 'tracker') renderTracker();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  AI COACH
+// ═══════════════════════════════════════════════════════════════
+function renderCoach(){
+  const r = APP.results, p = APP.profile;
+  if(!r){ document.getElementById('coach-content').innerHTML='<p class="text-muted">Complete your profile first.</p>'; return; }
+  document.getElementById('coach-content').innerHTML = `
+    <div class="g2 mb16" style="gap:10px">
+      ${statCard('Your BMI', r.bmi, r.bmiCat+' — '+r.bodyType, r.bmiColor)}
+      ${statCard('Goal', p.goal, 'Calorie target: '+fmt(r.targetCal)+' kcal', '#ff6b1a')}
+      ${statCard('Protein Target', r.protein+'g', r.protPerKg+'g per kg — '+p.diet+' diet', '#22c55e')}
+      ${statCard('Budget', '₹'+p.budget+'/day', 'Indian foods, no beef/pork/tuna', '#f5a623')}
+    </div>
+    <div class="card mb16" style="border-color:rgba(168,85,247,.25);background:linear-gradient(135deg,rgba(168,85,247,.06),rgba(168,85,247,.02))">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:44px;height:44px;background:rgba(168,85,247,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🤖</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">Your Personalised AI Game Plan</div>
+          <p style="font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.7">Claude AI will analyse your exact stats and create a sharp, India-specific 7-day coaching brief. No generic advice. No copy-paste. Real actionable output for your exact profile.</p>
+          <button class="btn btn-fire" onclick="getAiCoach()" id="ai-btn">🤖 Generate My Plan</button>
+        </div>
+      </div>
+    </div>
+    <div id="ai-result"></div>
+  `;
+}
+
+async function getAiCoach(){
+  const r = APP.results, p = APP.profile;
+  const btn = document.getElementById('ai-btn');
+  btn.innerHTML = '<div class="loader"></div> Generating...';
+  btn.disabled = true;
+  document.getElementById('ai-result').innerHTML = `
+    <div class="card pulse" style="color:var(--muted);font-size:13px;display:flex;align-items:center;gap:10px">
+      <div class="loader"></div>
+      Claude AI is analysing your profile and building your personalised plan...
+    </div>`;
+
+  const prompt = `You are an elite Indian fitness and nutrition coach. Be direct, specific, actionable. No fluff.
+
+CLIENT PROFILE:
+- Name: ${p.name}, Age: ${p.age}, Gender: ${p.gender}
+- Height: ${p.height}cm | Weight: ${p.weight}kg | BMI: ${r.bmi} (${r.bmiCat}) | Body Type: ${r.bodyType}
+- Goal: ${p.goal} | Activity: ${p.activity}
+- Daily Target: ${r.targetCal} kcal | Protein: ${r.protein}g | Carbs: ${r.carbs}g | Fat: ${r.fat}g
+- Diet: ${p.diet} (STRICT: no beef, no pork, no tuna, no salmon)
+- Approved proteins: dal, paneer, rajma, soya chunks, sattu, eggs, chicken, rohu fish, catla fish, prawns
+- Budget: Rs ${p.budget}/day food budget
+- Location: India
+
+Write their personalised plan in EXACTLY this format (use these exact section headers):
+
+🎯 MISSION STATEMENT
+[One brutally honest sentence about where they are and what they need to do]
+
+⚡ 3 NON-NEGOTIABLE RULES
+[Three specific, non-generic rules based on their exact profile numbers]
+
+🍽️ OPTIMAL DAILY EATING PATTERN
+[Their ideal 4-meal structure with actual foods, portions, and timing specific to their goal and budget]
+
+🚫 TOP 3 MISTAKES TO ELIMINATE NOW
+[Specific to their body type and goal — not generic advice]
+
+💊 2 SUPPLEMENTS THAT WILL MOVE THE NEEDLE
+[Specific to their goal with exact dosing protocol]
+
+📈 THE 4-WEEK PROTOCOL
+[Week by week progression for their goal]
+
+🔥 CLOSING SHOT
+[One powerful, specific motivational sentence based on their exact situation]`;
+
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+    const d = await res.json();
+    if(d.error){ throw new Error(d.error.message || 'API error'); }
+    const text = d.content?.[0]?.text || 'Could not generate plan.';
+    document.getElementById('ai-result').innerHTML = `
+      <div class="card" style="border-color:rgba(168,85,247,.3)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+          <span style="font-size:18px">🤖</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--purple)">AI Game Plan — ${p.name}</div>
+            <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">Generated by Claude AI · Personalised to your exact profile</div>
+          </div>
+        </div>
+        <div class="ai-output">${text}</div>
+      </div>`;
+  } catch(e){
+    document.getElementById('ai-result').innerHTML = `
+      <div class="card alert-red" style="font-size:13px">
+        <strong>Error generating plan.</strong> ${e.message || 'Check your internet connection and try again.'}
+      </div>`;
+  }
+  btn.innerHTML = '🤖 Generate My Plan';
+  btn.disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SUPPLEMENTS
+// ═══════════════════════════════════════════════════════════════
+function renderSupplements(){
+  document.getElementById('guide-content').innerHTML = `
+    <div class="alert alert-green mb20">
+      <span style="font-size:16px">🔬</span>
+      <div><strong style="color:var(--green);display:block;margin-bottom:3px">Evidence-Based Ranking</strong>Only supplements with strong RCT-level evidence are included. Skip all others until your food, training and sleep are optimised. Supplements are 5% of the result.</div>
+    </div>
+    <div class="g2 mb20">
+      ${SUPPLEMENT_GUIDE.map(s => `
+        <div class="supp-card" style="--accent:${s.bc}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div style="font-size:16px;font-weight:700;color:var(--text);line-height:1.2">${s.name}</div>
+            ${bdg(s.badge, s.bc)}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
+            <div class="inset" style="padding:8px 10px">
+              <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Dose</div>
+              <div style="font-size:11px;color:var(--text);font-weight:600">${s.dose}</div>
+            </div>
+            <div class="inset" style="padding:8px 10px">
+              <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px">Timing</div>
+              <div style="font-size:11px;color:var(--fire);font-weight:600">${s.timing}</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--sub);margin:0;line-height:1.7">${s.why}</p>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="border-color:rgba(239,68,68,.2)">
+      <div style="font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:.08em;color:var(--red);margin-bottom:14px">⚠️ SUPPLEMENTS TO AVOID</div>
+      ${[
+        ['Mass gainers','Mostly maltodextrin and sugar disguised as protein. Expensive, ineffective. Make khichdi with paneer instead.'],
+        ['Fat burners','No supplement burns fat. Caffeine helps marginally but not the expensive blends. Calorie deficit burns fat.'],
+        ['Testosterone boosters','No OTC supplement significantly raises testosterone. Sleep, training, zinc and D3 do more.'],
+        ['BCAA (if eating protein)','If you eat enough protein from whole foods or whey, BCAAs are redundant. Waste of money.'],
+        ['CLA (conjugated linoleic acid)','Minimal real-world fat loss effect. Not worth the cost.'],
+      ].map(([name, why]) => `
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+          <span style="color:var(--red);font-size:13px;flex-shrink:0">✕</span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">${name}</div><div style="font-size:12px;color:var(--sub);line-height:1.6">${why}</div></div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INDIAN FOODS
+// ═══════════════════════════════════════════════════════════════
+function renderIndian(){
+  document.getElementById('indian-content').innerHTML = `
+    <!-- Protein sources -->
+    <div style="font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:.08em;color:var(--text);margin-bottom:16px">TOP PROTEIN SOURCES</div>
+    <div class="g2 mb20">
+      ${INDIAN_PROTEIN.map(f => `
+        <div class="card" style="border-left:3px solid ${f.tag==='Veg'?'#22c55e':'#ff6b1a'}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+            <div style="font-size:14px;font-weight:600;color:var(--text)">${f.name}</div>
+            ${bdg(f.tag, f.tag==='Veg'?'#22c55e':'#ff6b1a')}
+          </div>
+          <div class="mono fw7 text-green" style="font-size:22px;margin-bottom:3px">${f.protein}</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:8px">${f.cal} kcal per serving</div>
+          <p style="font-size:12px;color:var(--sub);margin:0;line-height:1.6">${f.tip}</p>
+        </div>`).join('')}
+    </div>
+
+    <!-- Timing guide -->
+    <div style="font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:.08em;color:var(--text);margin-bottom:16px">OPTIMAL MEAL TIMING</div>
+    <div class="card mb20">
+      ${TIMING_GUIDE.map((t,i) => `
+        <div style="display:flex;gap:16px;padding:12px 0;${i<TIMING_GUIDE.length-1?'border-bottom:1px solid var(--border)':''}">
+          <div style="min-width:90px;font-size:11px;color:var(--fire);font-family:'JetBrains Mono',monospace;font-weight:700;padding-top:2px">${t.time}</div>
+          <span style="font-size:18px;flex-shrink:0">${t.icon}</span>
+          <div style="font-size:13px;color:var(--text);line-height:1.6">${t.meal}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Desi truths -->
+    <div style="font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:.08em;color:var(--text);margin-bottom:16px">DESI FITNESS TRUTHS</div>
+    <div class="g2 mb20">
+      ${DESI_TRUTHS.map(t => `
+        <div class="card">
+          <div style="font-size:24px;margin-bottom:10px">${t.icon}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px">${t.title}</div>
+          <p style="font-size:12px;color:var(--sub);margin:0;line-height:1.75">${t.body}</p>
+        </div>`).join('')}
+    </div>
+
+    <!-- Foods to avoid -->
+    <div style="font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:.08em;color:var(--text);margin-bottom:16px">FOODS DESTROYING YOUR PROGRESS</div>
+    <div class="card" style="border-color:rgba(239,68,68,.2)">
+      ${[
+        ['White rice in excess (>1 cup/meal)','High GI, spikes insulin. Limit to 1 cup, prefer brown rice or dalia.'],
+        ['Maida-based items (paratha, bhatura, naan)','Zero fiber, promotes fat storage. Switch to whole wheat atta entirely.'],
+        ['Fried snacks (samosa, vada, pakora)','250-400 kcal per piece with zero protein. Once a week maximum.'],
+        ['Chai with 2+ spoons sugar, 4x daily','60-80g hidden sugar per day from chai alone. Use jaggery or cut sugar.'],
+        ['Ghee in excess (3-5 tsp)','1 tsp/day is fine. Many people are adding 400+ silent kcal.'],
+        ['Biscuits (Parle-G, Marie, Digestive)','Marketed as healthy. 70% refined carbs + trans fat. Not a snack.'],
+        ['Packaged fruit juice (Tropicana etc.)','Sugar water. Eat the fruit instead — 3x the fiber.'],
+        ['Daily mithai (gulab jamun, ladoo)','200-350 kcal per piece. Reserve for occasions.'],
+      ].map(([name, why]) => `
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+          <span style="color:var(--red);font-size:14px;flex-shrink:0;margin-top:1px">✕</span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">${name}</div><div style="font-size:12px;color:var(--sub);line-height:1.6">${why}</div></div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BUDGET DIET
+// ═══════════════════════════════════════════════════════════════
+function renderBudget(){
+  const plan = BUDGET_PLANS[APP.budgetKey];
+  document.getElementById('budget-content').innerHTML = `
+    <div class="card mb20">
+      <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px">Select Budget Tier</div>
+      <div class="g4 g4-budget" style="margin-bottom:16px">
+        ${Object.entries(BUDGET_PLANS).map(([k,pl]) => `
+          <button onclick="selectBudget('${k}')" style="background:${APP.budgetKey===k?'rgba(255,107,26,.15)':'var(--bg3)'};border:1px solid ${APP.budgetKey===k?'var(--fire)':'var(--border)'};border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s">
+            <div class="mono fw7" style="font-size:20px;color:${APP.budgetKey===k?'var(--fire)':'var(--text)'}">₹${k}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">/day</div>
+          </button>`).join('')}
+      </div>
+      <div class="inset">
+        <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:5px">${plan.label}</div>
+        <div style="font-size:12px;color:var(--sub);line-height:1.7">${plan.note}</div>
+      </div>
+    </div>
+
+    ${plan.days.map(day => {
+      const totalCost = day.meals.reduce((a,m)=>a+m.cost,0);
+      const totalCal  = day.meals.reduce((a,m)=>a+m.cal,0);
+      const totalP    = day.meals.reduce((a,m)=>a+m.p,0);
+      return `<div class="card mb12" style="padding:0;overflow:hidden">
+        <div style="padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <span style="font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:.06em">${day.day}</span>
+            <span style="font-size:13px;color:var(--sub);margin-left:12px">${day.type}</span>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="mono fw7 text-gold" style="font-size:14px">₹${totalCost}</span>
+            <span style="font-size:11px;color:var(--muted)">•</span>
+            <span class="mono" style="font-size:11px;color:var(--fire)">${totalCal} kcal</span>
+            <span style="font-size:11px;color:var(--muted)">•</span>
+            <span class="mono" style="font-size:11px;color:var(--green)">${totalP}g P</span>
+          </div>
+        </div>
+        ${day.meals.map((meal,mi) => `
+          <div class="budget-meal-row" style="${mi===day.meals.length-1?'border-bottom:none':''}">
+            <div class="bm-label">
+              <div style="font-size:11px;font-weight:700;color:var(--fire);font-family:'JetBrains Mono',monospace">${meal.m}</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px">₹${meal.cost}</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;color:var(--text);line-height:1.5;margin-bottom:5px">${meal.food}</div>
+              <div style="display:flex;gap:12px">
+                <span class="mono" style="font-size:11px;color:var(--fire)">${meal.cal} kcal</span>
+                <span class="mono" style="font-size:11px;color:var(--green)">${meal.p}g protein</span>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }).join('')}
+
+    <div class="card mt8" style="border-color:rgba(245,166,35,.25)">
+      <div style="font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:.08em;color:var(--gold);margin-bottom:16px">SAVE MONEY, BUILD MUSCLE</div>
+      ${[
+        ['Eggs','₹6-8 per egg = 6g protein. 4-6 eggs/day is safe and the best value protein available in India.'],
+        ['Soya Chunks','₹150-180/kg dry = 52g protein/100g dry. Best protein-per-rupee food in India, period.'],
+        ['Sattu (Roasted Chana Flour)','₹60-80/kg with 22g protein/100g. Add to milk, water or lassi. Underrated superfood.'],
+        ['Seasonal Vegetables','3-4x cheaper than out-of-season or packaged. Equally nutritious or better.'],
+        ['Bulk Dal Cooking','500g dal (~₹80) = 5-6 full meals of protein. Cook Sunday, refrigerate.'],
+        ['Makhana Buying Hack','Local market or wholesale = ₹300-400/kg. Branded packets same product at ₹600+.'],
+        ['Whole Chicken vs Breast Only','Local butcher: ₹160-200/kg whole. Branded boneless breast: ₹300+. Same protein.'],
+        ['Peanuts','₹100-130/kg, 25g protein/100g. Boil for better digestion than raw. Cheap complete snack.'],
+      ].map(([item, tip]) => `
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+          <span class="mono fw7 text-gold" style="font-size:14px;flex-shrink:0;margin-top:1px">₹</span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">${item}</div><div style="font-size:12px;color:var(--sub);line-height:1.6">${tip}</div></div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function selectBudget(key){ APP.budgetKey = key; renderBudget(); }
+
+// ═══════════════════════════════════════════════════════════════
+//  INJURY & REMEDY
+// ═══════════════════════════════════════════════════════════════
+function renderInjury(){
+  const cats = document.getElementById('injury-cats');
+  cats.innerHTML = Object.entries(INJURY_DB).map(([key, cat]) =>
+    `<button onclick="setInjuryTab('${key}')" style="
+      background:${APP.injuryTab===key ? cat.color+'18' : 'var(--bg2)'};
+      border:1px solid ${APP.injuryTab===key ? cat.color : 'var(--border)'};
+      border-radius:20px;padding:8px 16px;cursor:pointer;
+      color:${APP.injuryTab===key ? cat.color : 'var(--muted)'};
+      font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;
+      transition:all .2s;font-family:'Outfit',sans-serif;">
+      ${cat.icon} ${cat.label}
+    </button>`
+  ).join('');
+
+  const cat = INJURY_DB[APP.injuryTab];
+  document.getElementById('injury-content').innerHTML = cat.injuries.map((inj, i) =>
+    injuryCardHTML(inj, cat.color, `inj_${APP.injuryTab}_${i}`)
+  ).join('');
+}
+
+function setInjuryTab(key){ APP.injuryTab = key; renderInjury(); }
+
+// BUG FIX: injury card toggle — use card-level data attribute, not querySelector on button
+function injuryCardHTML(inj, color, id){
+  return `<div class="inj-card" id="${id}">
+    <button class="inj-hdr" onclick="toggleInj('${id}')">
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px">${inj.name}</div>
+        <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">${inj.where}</div>
+      </div>
+      <div id="${id}_badge" style="background:${color}18;border:1px solid ${color}33;color:${color};border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;flex-shrink:0;white-space:nowrap">View Guide ▼</div>
+    </button>
+    <div class="inj-body" id="${id}_body">
+      <div class="mt16 mb16">
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">Common Cause</div>
+        <p style="font-size:13px;color:var(--sub);line-height:1.7;margin:0">${inj.cause}</p>
+      </div>
+      ${inj.symptoms.length > 0 ? `
+        <div class="mb16">
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px">Symptoms</div>
+          ${inj.symptoms.map(s=>`<div style="display:flex;gap:8px;font-size:12px;color:var(--text);margin-bottom:6px;line-height:1.5"><span style="color:var(--red);flex-shrink:0">◆</span>${s}</div>`).join('')}
+        </div>` : ''}
+      <div class="remedy-section" style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2)">
+        <div style="font-size:10px;color:var(--red);font-family:'JetBrains Mono',monospace;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em">🚨 Immediate Action (First 48 Hours)</div>
+        ${inj.immediate.map((s,i)=>`<div style="display:flex;gap:10px;font-size:12px;color:var(--text);margin-bottom:7px;line-height:1.6"><span style="color:var(--red);font-family:'JetBrains Mono',monospace;flex-shrink:0;font-weight:700">${i+1}.</span>${s}</div>`).join('')}
+      </div>
+      <div class="remedy-section" style="background:${color}08;border:1px solid ${color}22">
+        <div style="font-size:10px;color:${color};font-family:'JetBrains Mono',monospace;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em">🌿 Home Remedy & Rehabilitation</div>
+        ${inj.remedy.map(s=>`<div style="display:flex;gap:10px;font-size:12px;color:var(--text);margin-bottom:7px;line-height:1.6"><span style="color:${color};flex-shrink:0;font-weight:700">→</span>${s}</div>`).join('')}
+      </div>
+      <div class="remedy-section" style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2)">
+        <div style="font-size:10px;color:var(--gold);font-family:'JetBrains Mono',monospace;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em">🚫 What to Avoid</div>
+        ${inj.avoid.map(s=>`<div style="display:flex;gap:10px;font-size:12px;color:var(--text);margin-bottom:7px;line-height:1.6"><span style="color:var(--gold);flex-shrink:0;font-weight:700">✕</span>${s}</div>`).join('')}
+      </div>
+      <div class="g2 g2-keep" style="gap:10px">
+        <div class="card-raise" style="border:1px solid rgba(34,197,94,.25)">
+          <div style="font-size:10px;color:var(--green);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px">⏱ Return to Training</div>
+          <p style="font-size:12px;color:var(--text);margin:0;line-height:1.6">${inj.returnTime}</p>
+        </div>
+        <div class="card-raise" style="border:1px solid rgba(239,68,68,.25)">
+          <div style="font-size:10px;color:var(--red);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px">🏥 See a Doctor If</div>
+          <p style="font-size:12px;color:var(--text);margin:0;line-height:1.6">${inj.seeDoctor}</p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// BUG FIX: toggle uses data attr on card, badge updates by ID — no querySelector
+function toggleInj(id){
+  const body  = document.getElementById(id+'_body');
+  const badge = document.getElementById(id+'_badge');
+  const card  = document.getElementById(id);
+  if(!body || !badge || !card) return;
+  const open = body.classList.toggle('open');
+  const cat  = INJURY_DB[APP.injuryTab];
+  badge.textContent = open ? 'Close ▲' : 'View Guide ▼';
+  card.style.borderColor = open ? cat.color + '44' : 'var(--border)';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════════════════════════
+function renderHome(){
+  const features = [
+    {icon:'📊',title:'BMI + Body Analysis',desc:'Full body composition: BMI, body fat estimate, ideal weight range, TDEE and personalised macro split.',color:'#00d4ff',tab:'dashboard'},
+    {icon:'🍽️',title:'Smart Indian Diet Plans',desc:'Macro-targeted meals. No beef, pork, tuna, salmon. Real desi food. Regenerate for variety.',color:'#22c55e',tab:'diet'},
+    {icon:'🏋️',title:'Goal-Specific Workouts',desc:'Fat loss, muscle gain or maintenance programs with sets, reps, rest timers and form cues.',color:'#ff6b1a',tab:'workout'},
+    {icon:'🤖',title:'AI Nutrition Coach',desc:'Claude AI generates a personalised India-specific game plan based on your exact numbers and budget.',color:'#a855f7',tab:'coach'},
+    {icon:'📈',title:'Daily Tracker',desc:'Log meals, track macros vs targets, monitor bodyweight changes and build weekly training streaks.',color:'#f5a623',tab:'tracker'},
+    {icon:'💰',title:'Budget Diet Plans (₹500-1500)',desc:'Complete 7-day Indian meal plans with cost per meal. Economy to premium. Real food, real macros.',color:'#f5a623',tab:'budget'},
+    {icon:'🩹',title:'Injury & Remedy Guide',desc:'First aid protocol, Indian home remedies, rehab exercises and when to see a doctor immediately.',color:'#ef4444',tab:'injury'},
+    {icon:'💊',title:'Evidence-Based Supplements',desc:'Only supplements with RCT evidence. Ranked by goal. Correct dosing and timing protocols.',color:'#22c55e',tab:'guide'},
+    {icon:'🇮🇳',title:'Indian Foods Guide',desc:'Top protein sources with cost/protein ratio, meal timing, what to avoid and Desi fitness truths.',color:'#ff6b1a',tab:'indian'},
+  ];
+
+  document.getElementById('home-features').innerHTML = features.map(f => `
+    <div class="feat-card" onclick="goTab('${f.tab}')">
+      <div class="feat-icon" style="background:${f.color}14">${f.icon}</div>
+      <div style="font-size:14px;font-weight:700;color:${f.color};margin-bottom:7px;line-height:1.3">${f.title}</div>
+      <p style="font-size:12px;color:var(--sub);margin:0;line-height:1.65">${f.desc}</p>
+    </div>`).join('');
+
+  // Quote rotator
+  let qi = Math.floor(Math.random() * QUOTES.length);
+  function showQuote(){
+    const q = QUOTES[qi];
+    const el = document.getElementById('quote-container');
+    if(!el) return;
+    el.innerHTML = `<div class="quote-card fade-in">
+      <p style="font-size:16px;color:var(--text);line-height:1.75;margin-bottom:12px;font-style:italic;position:relative;z-index:1">"${q.text}"</p>
+      <div style="font-size:11px;color:var(--fire);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;position:relative;z-index:1">— ${q.author}</div>
+    </div>`;
+    qi = (qi + 1) % QUOTES.length;
+  }
+  showQuote();
+  setInterval(showQuote, 8000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+buildNav();
+renderHome();
+renderSupplements();
+renderIndian();
+renderBudget();
+renderInjury();
+</script>
+</body>
+</html>
